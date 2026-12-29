@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Dialog } from '../common/Dialog';
 import type { Project, Field } from '@specforge/document-schema';
 import type {
   DocumentEditorState,
@@ -165,39 +166,54 @@ export function ExportModal({
   const selectedDocument = project.documents.find((d) => d.id === selectedDocumentId);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-      }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
-          padding: '24px',
-          width: '480px',
-          maxWidth: '90vw',
-          maxHeight: '80vh',
-          overflow: 'auto',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 style={{ margin: '0 0 20px', fontSize: '1.25rem', fontWeight: 600, color: '#0F172A' }}>
-          エクスポート
-        </h2>
+    <Dialog title="エクスポート" onClose={onClose}>
+      {/* Export Target */}
+      <div style={{ marginBottom: '16px' }}>
+        <label
+          style={{
+            display: 'block',
+            marginBottom: '8px',
+            fontSize: '0.875rem',
+            fontWeight: 500,
+            color: 'var(--ink-2)',
+          }}
+        >
+          エクスポート対象
+        </label>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          {[
+            { value: 'project', label: 'プロジェクト全体' },
+            { value: 'document', label: '設計書' },
+            { value: 'table', label: 'テーブル' },
+          ].map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                setTarget(option.value as ExportTarget);
+                if (option.value === 'project') setFormat('json');
+                if (option.value === 'table') setFormat('csv');
+              }}
+              style={{
+                flex: 1,
+                padding: '8px 12px',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                color: target === option.value ? 'var(--on-accent)' : 'var(--ink-2)',
+                backgroundColor: target === option.value ? 'var(--accent)' : 'var(--bg)',
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {/* Export Target */}
+      {/* Document Selection */}
+      {target === 'document' && (
         <div style={{ marginBottom: '16px' }}>
           <label
             style={{
@@ -205,145 +221,118 @@ export function ExportModal({
               marginBottom: '8px',
               fontSize: '0.875rem',
               fontWeight: 500,
-              color: '#475569',
+              color: 'var(--ink-2)',
             }}
           >
-            エクスポート対象
+            設計書選択
+          </label>
+          <select
+            value={selectedDocumentId}
+            onChange={(e) => setSelectedDocumentId(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              fontSize: '0.875rem',
+              border: '1px solid var(--line)',
+              borderRadius: '6px',
+              backgroundColor: 'var(--surface)',
+            }}
+          >
+            {project.documents.map((doc) => (
+              <option key={doc.id} value={doc.id}>
+                {doc.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* Table Selection */}
+      {target === 'table' && (
+        <div style={{ marginBottom: '16px' }}>
+          <label
+            style={{
+              display: 'block',
+              marginBottom: '8px',
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: 'var(--ink-2)',
+            }}
+          >
+            テーブル選択
+          </label>
+          {tables.length === 0 ? (
+            <p style={{ fontSize: '0.875rem', color: 'var(--ink-3)' }}>
+              エクスポート可能なテーブルがありません
+            </p>
+          ) : (
+            <select
+              value={selectedTableId}
+              onChange={(e) => setSelectedTableId(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                fontSize: '0.875rem',
+                border: '1px solid var(--line)',
+                borderRadius: '6px',
+                backgroundColor: 'var(--surface)',
+              }}
+            >
+              <option value="">選択してください</option>
+              {tables.map((table) => (
+                <option key={table.fieldId} value={table.fieldId}>
+                  {table.documentTitle} - {table.fieldLabel} ({table.rows.length}行)
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
+      {/* Format Selection */}
+      {target !== 'table' && (
+        <div style={{ marginBottom: '16px' }}>
+          <label
+            style={{
+              display: 'block',
+              marginBottom: '8px',
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: 'var(--ink-2)',
+            }}
+          >
+            フォーマット
           </label>
           <div style={{ display: 'flex', gap: '8px' }}>
-            {[
-              { value: 'project', label: 'プロジェクト全体' },
-              { value: 'document', label: 'ドキュメント' },
-              { value: 'table', label: 'テーブル' },
-            ].map((option) => (
+            {target === 'project' ? (
               <button
-                key={option.value}
                 type="button"
-                onClick={() => {
-                  setTarget(option.value as ExportTarget);
-                  if (option.value === 'project') setFormat('json');
-                  if (option.value === 'table') setFormat('csv');
-                }}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
                   fontSize: '0.8rem',
                   fontWeight: 500,
-                  color: target === option.value ? '#FFFFFF' : '#475569',
-                  backgroundColor: target === option.value ? '#3B82F6' : '#F1F5F9',
+                  color: 'var(--on-accent)',
+                  backgroundColor: 'var(--accent)',
                   border: 'none',
                   borderRadius: '6px',
                   cursor: 'pointer',
                 }}
               >
-                {option.label}
+                JSON
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Document Selection */}
-        {target === 'document' && (
-          <div style={{ marginBottom: '16px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 500,
-                color: '#475569',
-              }}
-            >
-              ドキュメント選択
-            </label>
-            <select
-              value={selectedDocumentId}
-              onChange={(e) => setSelectedDocumentId(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                fontSize: '0.875rem',
-                border: '1px solid #E2E8F0',
-                borderRadius: '6px',
-                backgroundColor: '#FFFFFF',
-              }}
-            >
-              {project.documents.map((doc) => (
-                <option key={doc.id} value={doc.id}>
-                  {doc.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Table Selection */}
-        {target === 'table' && (
-          <div style={{ marginBottom: '16px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 500,
-                color: '#475569',
-              }}
-            >
-              テーブル選択
-            </label>
-            {tables.length === 0 ? (
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8' }}>
-                エクスポート可能なテーブルがありません
-              </p>
             ) : (
-              <select
-                value={selectedTableId}
-                onChange={(e) => setSelectedTableId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  fontSize: '0.875rem',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '6px',
-                  backgroundColor: '#FFFFFF',
-                }}
-              >
-                <option value="">選択してください</option>
-                {tables.map((table) => (
-                  <option key={table.fieldId} value={table.fieldId}>
-                    {table.documentTitle} - {table.fieldLabel} ({table.rows.length}行)
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        )}
-
-        {/* Format Selection */}
-        {target !== 'table' && (
-          <div style={{ marginBottom: '16px' }}>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 500,
-                color: '#475569',
-              }}
-            >
-              フォーマット
-            </label>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {target === 'project' ? (
+              <>
                 <button
                   type="button"
+                  onClick={() => setFormat('json')}
                   style={{
                     flex: 1,
                     padding: '8px 12px',
                     fontSize: '0.8rem',
                     fontWeight: 500,
-                    color: '#FFFFFF',
-                    backgroundColor: '#3B82F6',
+                    color: format === 'json' ? 'var(--on-accent)' : 'var(--ink-2)',
+                    backgroundColor: format === 'json' ? 'var(--accent)' : 'var(--bg)',
                     border: 'none',
                     borderRadius: '6px',
                     cursor: 'pointer',
@@ -351,129 +340,110 @@ export function ExportModal({
                 >
                   JSON
                 </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setFormat('json')}
-                    style={{
-                      flex: 1,
-                      padding: '8px 12px',
-                      fontSize: '0.8rem',
-                      fontWeight: 500,
-                      color: format === 'json' ? '#FFFFFF' : '#475569',
-                      backgroundColor: format === 'json' ? '#3B82F6' : '#F1F5F9',
-                      border: 'none',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    JSON
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormat('markdown')}
-                    style={{
-                      flex: 1,
-                      padding: '8px 12px',
-                      fontSize: '0.8rem',
-                      fontWeight: 500,
-                      color: format === 'markdown' ? '#FFFFFF' : '#475569',
-                      backgroundColor: format === 'markdown' ? '#3B82F6' : '#F1F5F9',
-                      border: 'none',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Markdown
-                  </button>
-                </>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setFormat('markdown')}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    fontSize: '0.8rem',
+                    fontWeight: 500,
+                    color: format === 'markdown' ? 'var(--on-accent)' : 'var(--ink-2)',
+                    backgroundColor: format === 'markdown' ? 'var(--accent)' : 'var(--bg)',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Markdown
+                </button>
+              </>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Preview Info */}
+      {/* Preview Info */}
+      <div
+        style={{
+          padding: '12px',
+          backgroundColor: 'var(--surface-2)',
+          borderRadius: '8px',
+          marginBottom: '20px',
+        }}
+      >
+        <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-3)' }}>
+          {target === 'project' && (
+            <>
+              プロジェクト「{project.title}」を JSON 形式でエクスポートします。
+              <br />
+              {Object.keys(documentStates).length}件の設計書が含まれます。
+            </>
+          )}
+          {target === 'document' && selectedDocument && (
+            <>
+              設計書「{selectedDocument.title}」を {format.toUpperCase()} 形式でエクスポートします。
+            </>
+          )}
+          {target === 'table' && <>選択したテーブルを CSV 形式でエクスポートします。</>}
+        </p>
+      </div>
+
+      {/* Error */}
+      {error && (
         <div
           style={{
             padding: '12px',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: 'var(--stop-soft)',
+            border: '1px solid var(--stop-line)',
             borderRadius: '8px',
-            marginBottom: '20px',
+            marginBottom: '16px',
           }}
         >
-          <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B' }}>
-            {target === 'project' && (
-              <>
-                プロジェクト「{project.title}」を JSON 形式でエクスポートします。
-                <br />
-                {Object.keys(documentStates).length} 個のドキュメントが含まれます。
-              </>
-            )}
-            {target === 'document' && selectedDocument && (
-              <>
-                ドキュメント「{selectedDocument.title}」を {format.toUpperCase()}{' '}
-                形式でエクスポートします。
-              </>
-            )}
-            {target === 'table' && <>選択したテーブルを CSV 形式でエクスポートします。</>}
-          </p>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--stop)' }}>{error}</p>
         </div>
+      )}
 
-        {/* Error */}
-        {error && (
-          <div
-            style={{
-              padding: '12px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              borderRadius: '8px',
-              marginBottom: '16px',
-            }}
-          >
-            <p style={{ margin: 0, fontSize: '0.8rem', color: '#DC2626' }}>{error}</p>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              padding: '8px 16px',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              color: '#475569',
-              backgroundColor: '#F1F5F9',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            キャンセル
-          </button>
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={isExporting || (target === 'table' && !selectedTableId)}
-            style={{
-              padding: '8px 16px',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              color: '#FFFFFF',
-              backgroundColor:
-                isExporting || (target === 'table' && !selectedTableId) ? '#94A3B8' : '#3B82F6',
-              border: 'none',
-              borderRadius: '6px',
-              cursor:
-                isExporting || (target === 'table' && !selectedTableId) ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {isExporting ? 'エクスポート中...' : 'エクスポート'}
-          </button>
-        </div>
+      {/* Actions */}
+      <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            padding: '8px 16px',
+            fontSize: '0.875rem',
+            fontWeight: 500,
+            color: 'var(--ink-2)',
+            backgroundColor: 'var(--bg)',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          キャンセル
+        </button>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={isExporting || (target === 'table' && !selectedTableId)}
+          style={{
+            padding: '8px 16px',
+            fontSize: '0.875rem',
+            fontWeight: 500,
+            color: 'var(--on-accent)',
+            backgroundColor:
+              isExporting || (target === 'table' && !selectedTableId)
+                ? 'var(--ink-3)'
+                : 'var(--accent)',
+            border: 'none',
+            borderRadius: '6px',
+            cursor:
+              isExporting || (target === 'table' && !selectedTableId) ? 'not-allowed' : 'pointer',
+          }}
+        >
+          {isExporting ? 'エクスポート中...' : 'エクスポート'}
+        </button>
       </div>
-    </div>
+    </Dialog>
   );
 }

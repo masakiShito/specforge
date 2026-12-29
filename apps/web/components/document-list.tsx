@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useCallback } from 'react';
+import { Dialog } from './common/Dialog';
 import type { Document, DocumentKind } from '@specforge/document-schema';
 
 import { creatableKinds } from '../lib/document-editor/create-document';
@@ -26,18 +27,28 @@ const KIND_COLORS: Record<
   { color: string; bg: string; selectedColor: string; selectedBg: string }
 > = {
   'screen-spec': {
-    color: '#8B5CF6',
-    bg: '#F5F3FF',
-    selectedColor: '#7C3AED',
-    selectedBg: '#EDE9FE',
+    color: 'var(--violet)',
+    bg: 'var(--violet-soft)',
+    selectedColor: 'var(--violet)',
+    selectedBg: 'var(--violet-soft)',
   },
-  'api-spec': { color: '#059669', bg: '#ECFDF5', selectedColor: '#047857', selectedBg: '#D1FAE5' },
-  'er-spec': { color: '#D97706', bg: '#FFFBEB', selectedColor: '#B45309', selectedBg: '#FEF3C7' },
+  'api-spec': {
+    color: 'var(--go)',
+    bg: 'var(--go-soft)',
+    selectedColor: 'var(--go)',
+    selectedBg: 'var(--go-soft)',
+  },
+  'er-spec': {
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
+    selectedColor: 'var(--accent)',
+    selectedBg: 'var(--accent-soft)',
+  },
   'business-rule': {
-    color: '#DC2626',
-    bg: '#FEF2F2',
-    selectedColor: '#B91C1C',
-    selectedBg: '#FECACA',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    selectedColor: 'var(--caution)',
+    selectedBg: 'var(--caution-soft)',
   },
 };
 
@@ -93,74 +104,17 @@ interface DeleteConfirmDialogProps {
 
 function DeleteConfirmDialog({ documentTitle, onConfirm, onCancel }: DeleteConfirmDialogProps) {
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-      }}
-      onClick={onCancel}
-    >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '8px',
-          padding: '20px',
-          maxWidth: '400px',
-          width: '90%',
-          boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 600, color: '#1E293B' }}>
-          ドキュメントの削除
-        </h3>
-        <p style={{ margin: '0 0 20px', fontSize: '0.875rem', color: '#64748B' }}>
-          「{documentTitle}」を削除しますか？この操作は取り消せません。
-        </p>
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            onClick={onCancel}
-            style={{
-              padding: '8px 16px',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              color: '#64748B',
-              backgroundColor: '#F1F5F9',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            キャンセル
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            style={{
-              padding: '8px 16px',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              color: '#FFFFFF',
-              backgroundColor: '#DC2626',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            削除
-          </button>
-        </div>
+    <Dialog title={`「${documentTitle}」を削除しますか？`} onClose={onCancel}>
+      <p>元には戻せません。</p>
+      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+        <button type="button" className="btn" onClick={onCancel}>
+          やめる
+        </button>
+        <button type="button" className="btn btn-danger" onClick={onConfirm}>
+          削除する
+        </button>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -217,7 +171,7 @@ export function DocumentList({
 
   return (
     <>
-      <nav aria-label="ドキュメント一覧">
+      <nav aria-label="設計書一覧">
         <div
           style={{
             display: 'flex',
@@ -230,17 +184,17 @@ export function DocumentList({
             style={{
               fontSize: '0.72rem',
               fontWeight: 700,
-              color: '#64748B',
+              color: 'var(--ink-3)',
               letterSpacing: '0.03em',
             }}
           >
-            Documents
+            設計書
           </span>
           <span
             style={{
               fontSize: '0.7rem',
-              color: '#475569',
-              backgroundColor: '#F1F5F9',
+              color: 'var(--ink-2)',
+              backgroundColor: 'var(--bg)',
               borderRadius: '9999px',
               padding: '1px 7px',
               fontWeight: 600,
@@ -259,7 +213,7 @@ export function DocumentList({
                 {/* Group header */}
                 <div
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.72rem',
                     fontWeight: 700,
                     color: groupColors.color,
                     padding: '4px 6px 2px',
@@ -283,7 +237,7 @@ export function DocumentList({
                     style={{
                       fontSize: '0.62rem',
                       fontWeight: 500,
-                      color: '#94A3B8',
+                      color: 'var(--ink-3)',
                     }}
                   >
                     ({group.documents.length})
@@ -318,10 +272,12 @@ export function DocumentList({
                             style={{
                               flex: 1,
                               textAlign: 'left',
-                              border: isSelected ? '2px solid #3B82F6' : '1px solid transparent',
+                              border: isSelected
+                                ? '2px solid var(--accent)'
+                                : '1px solid transparent',
                               borderRadius: '6px',
                               padding: '7px 10px 7px 16px',
-                              backgroundColor: isSelected ? '#EFF6FF' : 'transparent',
+                              backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
                               cursor: 'pointer',
                               transition: 'all 0.15s ease',
                               display: 'flex',
@@ -333,7 +289,7 @@ export function DocumentList({
                               style={{
                                 fontWeight: isSelected ? 600 : 400,
                                 fontSize: '0.8rem',
-                                color: isSelected ? '#1E40AF' : '#334155',
+                                color: isSelected ? 'var(--accent)' : 'var(--ink-2)',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -362,6 +318,7 @@ export function DocumentList({
                                     onClick={(e) => handleMoveUp(e, doc.id)}
                                     disabled={isFirst}
                                     title="上へ移動"
+                                    aria-label="上へ移動"
                                     style={{
                                       width: '22px',
                                       height: '22px',
@@ -373,7 +330,7 @@ export function DocumentList({
                                       border: 'none',
                                       borderRadius: '4px',
                                       cursor: isFirst ? 'not-allowed' : 'pointer',
-                                      color: isFirst ? '#CBD5E1' : '#64748B',
+                                      color: isFirst ? 'var(--line-strong)' : 'var(--ink-3)',
                                       fontSize: '0.75rem',
                                     }}
                                   >
@@ -384,6 +341,7 @@ export function DocumentList({
                                     onClick={(e) => handleMoveDown(e, doc.id)}
                                     disabled={isLast}
                                     title="下へ移動"
+                                    aria-label="下へ移動"
                                     style={{
                                       width: '22px',
                                       height: '22px',
@@ -395,7 +353,7 @@ export function DocumentList({
                                       border: 'none',
                                       borderRadius: '4px',
                                       cursor: isLast ? 'not-allowed' : 'pointer',
-                                      color: isLast ? '#CBD5E1' : '#64748B',
+                                      color: isLast ? 'var(--line-strong)' : 'var(--ink-3)',
                                       fontSize: '0.75rem',
                                     }}
                                   >
@@ -410,6 +368,7 @@ export function DocumentList({
                                   type="button"
                                   onClick={(e) => handleDeleteClick(e, doc)}
                                   title="削除"
+                                  aria-label={`「${doc.title}」を削除`}
                                   style={{
                                     width: '22px',
                                     height: '22px',
@@ -421,7 +380,7 @@ export function DocumentList({
                                     border: 'none',
                                     borderRadius: '4px',
                                     cursor: 'pointer',
-                                    color: '#DC2626',
+                                    color: 'var(--stop)',
                                     fontSize: '0.75rem',
                                   }}
                                 >
@@ -451,15 +410,15 @@ export function DocumentList({
                 padding: '8px 10px',
                 fontSize: '0.8rem',
                 fontWeight: 500,
-                color: '#3B82F6',
+                color: 'var(--accent)',
                 backgroundColor: 'transparent',
-                border: '1px dashed #93C5FD',
+                border: '1px dashed var(--accent-line)',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
               }}
             >
-              + ドキュメント追加
+              設計書を追加
             </button>
 
             {showKindMenu && (
@@ -470,8 +429,8 @@ export function DocumentList({
                   left: 0,
                   right: 0,
                   marginTop: '4px',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--line)',
                   borderRadius: '6px',
                   boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
                   zIndex: 10,
@@ -493,14 +452,14 @@ export function DocumentList({
                         textAlign: 'left',
                         padding: '10px 12px',
                         fontSize: '0.8rem',
-                        color: '#334155',
+                        color: 'var(--ink-2)',
                         backgroundColor: 'transparent',
                         border: 'none',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        borderBottom: '1px solid #F1F5F9',
+                        borderBottom: '1px solid var(--bg)',
                       }}
                     >
                       <span

@@ -42,6 +42,9 @@ describe('exportDocumentToMarkdown', () => {
             valueType: 'table',
             table: {
               id: 'table-1',
+              key: 'elements',
+              title: '要素一覧',
+              required: true,
               columns: [
                 { id: 'col-1', key: 'name', label: '要素名', required: true, valueType: 'text' },
                 { id: 'col-2', key: 'type', label: '種別', required: true, valueType: 'text' },
@@ -196,8 +199,8 @@ describe('exportDocumentToMarkdown', () => {
               required: false,
               valueType: 'enum',
               options: [
-                { value: 'active', label: '有効' },
-                { value: 'inactive', label: '無効' },
+                { id: 'opt-active', value: 'active', label: '有効' },
+                { id: 'opt-inactive', value: 'inactive', label: '無効' },
               ],
             },
           ],
@@ -243,7 +246,7 @@ describe('generateMarkdownFilename', () => {
     expect(filename).toMatch(/^Test_Document_\d{4}-\d{2}-\d{2}\.md$/);
   });
 
-  it('should sanitize Japanese characters in title', () => {
+  it('should keep Japanese characters in title', () => {
     const document: Document = {
       id: '1',
       key: 'test',
@@ -256,7 +259,7 @@ describe('generateMarkdownFilename', () => {
 
     const filename = generateMarkdownFilename(document);
 
-    expect(filename).not.toContain('ログイン');
+    expect(filename).toContain('ログイン画面');
     expect(filename).toMatch(/\.md$/);
   });
 

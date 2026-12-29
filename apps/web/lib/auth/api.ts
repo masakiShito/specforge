@@ -2,6 +2,7 @@
  * Authentication API client
  */
 
+import { translateApiMessage } from '../api/messages';
 import type { AuthTokens, LoginCredentials, RegisterData, User } from './types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -20,7 +21,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     // Handle validation errors (422) with detailed messages
-    let errorMessage = 'An error occurred';
+    let errorMessage = 'サーバーでエラーが起きました';
     if (data.detail) {
       if (Array.isArray(data.detail)) {
         // Pydantic validation errors return an array
@@ -31,10 +32,9 @@ async function handleResponse<T>(response: Response): Promise<T> {
           })
           .join(', ');
       } else {
-        errorMessage = data.detail;
+        errorMessage = translateApiMessage(String(data.detail));
       }
     }
-    console.error('API Error:', response.status, data);
     throw new AuthApiError(errorMessage, response.status);
   }
   return response.json();

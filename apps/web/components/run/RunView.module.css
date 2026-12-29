@@ -1,0 +1,362 @@
+.run {
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 32px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.stage {
+  position: sticky;
+  top: 77px;
+  max-height: calc(100vh - 97px);
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.screens {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.screens button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: none;
+  color: var(--ink-3);
+  font-size: 0.825rem;
+  white-space: nowrap;
+}
+
+.screens button:focus-visible {
+  outline-offset: -2px;
+}
+
+.screens button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.trace {
+  min-width: 0;
+}
+
+.chooser {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px 24px;
+  padding-bottom: 20px;
+}
+
+.chooser label span,
+.chooser legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.chooser fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.outcomes button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.825rem;
+}
+
+.outcomes button:hover {
+  border-color: var(--ink-3);
+}
+
+.outcomes button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.outcomes i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--go);
+}
+
+.outcomes [data-status='blocked'] i {
+  border-radius: 1px;
+  background: var(--stop);
+  transform: rotate(45deg);
+}
+
+.outcomes [data-status='waived'] i {
+  background: var(--caution-line);
+}
+
+.outcomes [aria-pressed='true'] i {
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+.written {
+  padding: 8px 14px;
+  margin: 0 0 16px;
+  border-radius: 6px;
+  background: var(--go-soft);
+  font-size: 0.85rem;
+}
+
+.written button {
+  margin-left: 10px;
+}
+
+/* The same line as on the route map, turned upright. */
+.steps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 40px;
+  padding-bottom: 22px;
+  animation: arrive 0.25s ease-out;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 12px;
+  bottom: -12px;
+  left: 70px;
+  width: 4px;
+  background: var(--go);
+  content: '';
+}
+
+.steps li:last-child::before {
+  display: none;
+}
+
+.steps li::after {
+  position: absolute;
+  top: 5px;
+  left: 65px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--go);
+  border-radius: 50%;
+  background: var(--bg);
+  content: '';
+}
+
+.steps [data-state='waived']::before {
+  background: var(--caution-line);
+}
+
+.steps [data-state='waived']::after {
+  border-color: var(--caution-line);
+}
+
+.steps [data-state='stopped']::after {
+  top: 22px;
+  left: 64px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--stop);
+  transform: rotate(45deg);
+}
+
+.station {
+  padding-top: 1px;
+  color: var(--ink-3);
+  font-size: 0.825rem;
+  text-align: right;
+}
+
+.steps [data-state='stopped'] .station {
+  padding-top: 18px;
+  color: var(--stop);
+}
+
+.step {
+  min-width: 0;
+}
+
+.stepTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.stepTitle button {
+  color: var(--ink-3);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.inferred {
+  padding: 0 6px;
+  border: 1px dashed var(--caution);
+  border-radius: 4px;
+  color: var(--caution);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.detail,
+.quote {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+
+.quote {
+  color: var(--ink-2);
+}
+
+.flows {
+  display: grid;
+  margin: 8px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.8rem;
+}
+
+.flows div {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 2fr;
+  gap: 12px;
+  padding: 5px 12px;
+}
+
+.flows div + div {
+  border-top: 1px solid var(--line);
+}
+
+.flows dt {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+
+.flows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.arrived {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border: 2px solid var(--go);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.arrived h3 {
+  margin: 0;
+  color: var(--go);
+  font-size: 1.05rem;
+}
+
+.arrived div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty {
+  max-width: 560px;
+  padding: 72px 24px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.empty p {
+  margin: 0 0 24px;
+  color: var(--ink-2);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 1080px) {
+  .chooser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .run {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .stage {
+    position: static;
+    max-height: none;
+  }
+
+  .steps li {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .steps li::before {
+    left: 51px;
+  }
+
+  .steps li::after {
+    left: 46px;
+  }
+
+  .steps [data-state='stopped']::after {
+    left: 45px;
+  }
+}

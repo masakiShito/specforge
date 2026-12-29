@@ -18,6 +18,7 @@ monorepo により以下を実現する。
 - `packages/ui`: Web と将来の他フロントエンドで再利用する UI 部品
 - `packages/document-schema`: 設計書の構造・型・制約の定義
 - `packages/editor-engine`: Markdown 非依存の内部ドキュメントモデル、変換、正規化
+- `packages/spec-runtime`: 設計書を経路として実行し、答えのない箇所を見つけるエンジン。UIに依存しない
 - `packages/lint-rules`: 設計品質ルール（必須項目、参照整合、命名規約など）
 
 ### docs/

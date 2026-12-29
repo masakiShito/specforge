@@ -149,8 +149,8 @@ test,42`;
         required: true,
         valueType: 'enum',
         options: [
-          { value: 'active', label: '有効' },
-          { value: 'inactive', label: '無効' },
+          { id: 'opt-active', value: 'active', label: '有効' },
+          { id: 'opt-inactive', value: 'inactive', label: '無効' },
         ],
       },
     ];
@@ -175,8 +175,8 @@ active`;
         required: true,
         valueType: 'enum',
         options: [
-          { value: 'active', label: '有効' },
-          { value: 'inactive', label: '無効' },
+          { id: 'opt-active', value: 'active', label: '有効' },
+          { id: 'opt-inactive', value: 'inactive', label: '無効' },
         ],
       },
     ];

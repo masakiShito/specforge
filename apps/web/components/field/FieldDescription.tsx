@@ -13,7 +13,7 @@ const baseStyle: CSSProperties = {
   margin: '4px 0 0',
   fontSize: '0.75rem',
   lineHeight: '1.5',
-  color: '#64748B',
+  color: 'var(--ink-3)',
 };
 
 export function FieldDescription({ description }: FieldDescriptionProps) {
@@ -43,7 +43,7 @@ export function FieldDescription({ description }: FieldDescriptionProps) {
           padding: 0,
           marginTop: '2px',
           fontSize: '0.7rem',
-          color: '#3B82F6',
+          color: 'var(--accent)',
           cursor: 'pointer',
         }}
       >

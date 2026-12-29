@@ -16,8 +16,8 @@ class DocumentRepository:
 
     async def create(self, document: Document) -> Document:
         """Create a new document."""
-        # Set order to be at the end
-        if document.order == 0:
+        # Set order to be at the end (the column default only applies on flush)
+        if not document.order:
             max_order = await self._get_max_order(document.project_id)
             document.order = max_order + 1
 
@@ -41,7 +41,7 @@ class DocumentRepository:
             .where(Document.project_id == project_id)
             .offset(skip)
             .limit(limit)
-            .order_by(Document.order)
+            .order_by(Document.order, Document.created_at)
         )
         result = await self.session.execute(query)
         return result.scalars().all()

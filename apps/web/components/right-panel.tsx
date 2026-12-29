@@ -6,7 +6,6 @@ import type { Document } from '@specforge/document-schema';
 import type { Project } from '@specforge/document-schema';
 
 import type { DocumentEditorState } from '../lib/document-editor/create-document-state';
-import type { ProjectValidationResult } from '../lib/validation/validate-design-quality';
 import type { ValidationItem } from '../types/validation';
 import { calculateQualityScore, type QualityScoreResult } from '../utils/qualityScore';
 import { getGuideContent } from '../data/guide';
@@ -19,7 +18,6 @@ interface RightPanelProps {
   state: DocumentEditorState;
   validationItems: ValidationItem[];
   allValidationItems: ValidationItem[];
-  projectValidation: ProjectValidationResult;
   project: Project;
   documentStates: Record<string, DocumentEditorState>;
   onNavigateToField?: (
@@ -32,7 +30,7 @@ interface RightPanelProps {
 
 type TabId = 'validation' | 'relationship' | 'json' | 'guide';
 const tabs: { id: TabId; label: string }[] = [
-  { id: 'validation', label: 'バリデーション' },
+  { id: 'validation', label: '指摘' },
   { id: 'relationship', label: '関係性' },
   { id: 'json', label: 'JSON' },
   { id: 'guide', label: 'ガイド' },
@@ -41,7 +39,7 @@ const tabs: { id: TabId; label: string }[] = [
 const tabBarStyle: CSSProperties = {
   display: 'flex',
   gap: '0',
-  borderBottom: '1px solid #E2E8F0',
+  borderBottom: '1px solid var(--line)',
   marginBottom: '12px',
 };
 function getTabStyle(isActive: boolean): CSSProperties {
@@ -50,10 +48,10 @@ function getTabStyle(isActive: boolean): CSSProperties {
     padding: '8px 0',
     fontSize: '0.8rem',
     fontWeight: isActive ? 600 : 400,
-    color: isActive ? '#3B82F6' : '#64748B',
+    color: isActive ? 'var(--accent)' : 'var(--ink-3)',
     backgroundColor: 'transparent',
     border: 'none',
-    borderBottom: isActive ? '2px solid #3B82F6' : '2px solid transparent',
+    borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
     cursor: 'pointer',
     textAlign: 'center',
     transition: 'color 0.15s, border-color 0.15s',
@@ -64,26 +62,22 @@ const SCORE_COLORS: Record<
   QualityScoreResult['status'],
   { color: string; bg: string; border: string }
 > = {
-  good: { color: '#22C55E', bg: '#F0FDF4', border: '#BBF7D0' },
-  caution: { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  'needs-improvement': { color: '#EF4444', bg: '#FEF2F2', border: '#FECACA' },
+  good: { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)' },
+  caution: { color: 'var(--caution)', bg: 'var(--caution-soft)', border: 'var(--caution-line)' },
+  'needs-improvement': { color: 'var(--stop)', bg: 'var(--stop-soft)', border: 'var(--stop-line)' },
 };
 
 function QualityScoreDisplay({
   items,
-  projectValidation,
+  projectItems,
 }: {
   items: ValidationItem[];
-  projectValidation: ProjectValidationResult;
+  projectItems: ValidationItem[];
 }) {
   const result = useMemo(() => calculateQualityScore(items), [items]);
   const colors = SCORE_COLORS[result.status];
-  const projectErrorCount = projectValidation.issues.filter(
-    (issue) => issue.severity === 'error'
-  ).length;
-  const projectWarningCount = projectValidation.issues.filter(
-    (issue) => issue.severity === 'warning'
-  ).length;
+  const projectErrorCount = projectItems.filter((issue) => issue.severity === 'error').length;
+  const projectWarningCount = projectItems.filter((issue) => issue.severity === 'warning').length;
 
   return (
     <div
@@ -97,12 +91,15 @@ function QualityScoreDisplay({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: '0.7rem', color: '#64748B', marginBottom: '2px' }}>
-            Quality Score
+          <div style={{ fontSize: '0.7rem', color: 'var(--ink-3)', marginBottom: '2px' }}>
+            記入スコア
           </div>
           <div style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.color }}>
             {result.score}
-            <span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#94A3B8' }}> / 100</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--ink-3)' }}>
+              {' '}
+              / 100
+            </span>
           </div>
         </div>
         <div
@@ -119,8 +116,8 @@ function QualityScoreDisplay({
           {result.statusLabel}
         </div>
       </div>
-      <div style={{ marginTop: '8px', fontSize: '0.72rem', color: '#475569' }}>
-        Project: Error {projectErrorCount} / Warning {projectWarningCount}
+      <div style={{ marginTop: '8px', fontSize: '0.72rem', color: 'var(--ink-2)' }}>
+        プロジェクト全体: エラー {projectErrorCount} / 警告 {projectWarningCount}
       </div>
     </div>
   );
@@ -135,8 +132,8 @@ function JsonContent({ document, state }: { document: Document; state: DocumentE
         overflow: 'auto',
         fontSize: '0.72rem',
         lineHeight: '1.5',
-        backgroundColor: '#1E293B',
-        color: '#E2E8F0',
+        backgroundColor: 'var(--code-bg)',
+        color: 'var(--code-ink)',
         padding: '12px',
         borderRadius: '6px',
         whiteSpace: 'pre-wrap',
@@ -164,7 +161,6 @@ export function RightPanel({
   state,
   validationItems,
   allValidationItems,
-  projectValidation,
   project,
   documentStates,
   onNavigateToField,
@@ -174,14 +170,14 @@ export function RightPanel({
   return (
     <aside
       style={{
-        border: '1px solid #E2E8F0',
+        border: '1px solid var(--line)',
         borderRadius: '8px',
         padding: '16px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--surface)',
         minWidth: 0,
       }}
     >
-      <QualityScoreDisplay items={validationItems} projectValidation={projectValidation} />
+      <QualityScoreDisplay items={validationItems} projectItems={allValidationItems} />
       <nav style={tabBarStyle}>
         {tabs.map((tab) => (
           <button
@@ -195,10 +191,10 @@ export function RightPanel({
               <span
                 style={{
                   marginLeft: '4px',
-                  fontSize: '0.65rem',
+                  fontSize: '0.7rem',
                   fontWeight: 600,
-                  color: '#FFFFFF',
-                  backgroundColor: '#EF4444',
+                  color: 'var(--on-accent)',
+                  backgroundColor: 'var(--stop)',
                   borderRadius: '9999px',
                   padding: '0 5px',
                 }}

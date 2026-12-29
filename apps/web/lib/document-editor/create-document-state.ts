@@ -9,6 +9,8 @@ export type FieldValue = string | number | boolean | ReferenceValue | TableRowVa
 export interface DocumentEditorState {
   document: Document;
   fieldValues: Record<string, FieldValue>;
+  /** Stored entries that match no field of the template. Saved back untouched. */
+  extraContent?: Record<string, unknown>;
 }
 
 function collectFieldDefaults(fields: Field[]): Record<string, FieldValue> {

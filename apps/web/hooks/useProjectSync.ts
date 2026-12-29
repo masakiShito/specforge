@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Document, DocumentKind, Project } from '@specforge/document-schema';
+import type { DocumentKind, Project } from '@specforge/document-schema';
 
 import type { DocumentEditorState, FieldValue } from '../lib/document-editor/create-document-state';
 import { createDocumentState } from '../lib/document-editor/create-document-state';
 import { updateFieldValue } from '../lib/document-editor/update-field-value';
+import { adoptDocuments } from '../lib/document-editor/adopt-documents';
+import { stateToContent } from '../lib/document-editor/content';
 import { createDocument } from '../lib/document-editor/create-document';
 import {
   getProject,
@@ -13,6 +15,8 @@ import {
   createDocument as apiCreateDocument,
   updateDocument as apiUpdateDocument,
   deleteDocument as apiDeleteDocument,
+  setDocumentOrder as apiSetDocumentOrder,
+  apiDocumentToDocument,
   apiProjectToFullState,
   ApiError,
 } from '../lib/api';
@@ -39,10 +43,15 @@ interface UseProjectSyncReturn {
   handleDeleteDocumentWithSync: (documentId: string) => Promise<void>;
   handleDocumentTitleChangeWithSync: (documentId: string, title: string) => Promise<void>;
   handleProjectTitleChangeWithSync: (title: string) => Promise<void>;
+  handleImportDocumentsWithSync: (states: DocumentEditorState[]) => Promise<void>;
+  handleReorderDocumentsWithSync: (documentIds: string[]) => Promise<void>;
 }
 
 // Debounce delay for field value changes (ms)
 const DEBOUNCE_DELAY = 2000;
+
+// How long to wait before saving again after the server could not be reached (ms)
+const RETRY_DELAY = 10000;
 
 // =============================================================================
 // Hook Implementation
@@ -57,7 +66,8 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
 
   // Refs for debouncing
   const debounceTimers = useRef<Record<string, NodeJS.Timeout>>({});
-  const pendingUpdates = useRef<Record<string, Record<string, FieldValue>>>({});
+  const pendingUpdates = useRef<Set<string>>(new Set());
+  const saveQueue = useRef<Record<string, Promise<void>>>({});
   const projectRef = useRef<Project | null>(project);
   const documentStatesRef = useRef<Record<string, DocumentEditorState>>(documentStates);
 
@@ -108,42 +118,55 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
     };
   }, [projectId]);
 
-  // Cleanup debounce timers on unmount
-  useEffect(() => {
-    return () => {
-      for (const timer of Object.values(debounceTimers.current)) {
-        clearTimeout(timer);
+  // Save the latest state of a document. Saves of one document run one after
+  // another, so that a slow request can never overwrite a newer one.
+  const flushPendingUpdate = useCallback((documentId: string): Promise<void> => {
+    clearTimeout(debounceTimers.current[documentId]);
+    delete debounceTimers.current[documentId];
+
+    const save = async () => {
+      const state = documentStatesRef.current[documentId];
+      if (!state || !pendingUpdates.current.delete(documentId)) return;
+
+      try {
+        setIsSaving(true);
+        await apiUpdateDocument(documentId, { content: stateToContent(state) });
+      } catch (err) {
+        const isRejected = err instanceof ApiError && err.status < 500;
+        pendingUpdates.current.add(documentId);
+        if (isRejected) {
+          setError(err.message);
+        } else {
+          setError('保存できませんでした。入力内容は残っています。10秒後にもう一度保存します');
+          debounceTimers.current[documentId] ??= setTimeout(
+            () => flushPendingUpdate(documentId),
+            RETRY_DELAY
+          );
+        }
+      } finally {
+        setIsSaving(false);
       }
     };
+
+    const queued = (saveQueue.current[documentId] ?? Promise.resolve()).then(save);
+    saveQueue.current[documentId] = queued;
+    return queued;
   }, []);
 
-  // Flush pending updates for a document
-  const flushPendingUpdate = useCallback(async (documentId: string) => {
-    const updates = pendingUpdates.current[documentId];
-    if (!updates || Object.keys(updates).length === 0) return;
-
-    // Get current document state content
-    const currentState = documentStatesRef.current[documentId];
-    if (!currentState) return;
-
-    const content = { ...currentState.fieldValues };
-
-    // Clear pending updates
-    delete pendingUpdates.current[documentId];
-
-    try {
-      setIsSaving(true);
-      await apiUpdateDocument(documentId, { content });
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError('保存に失敗しました');
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
+  // Leaving the page must not drop edits that are still waiting to be saved
+  useEffect(() => {
+    const pending = pendingUpdates.current;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (pending.size === 0) return;
+      for (const documentId of pending) void flushPendingUpdate(documentId);
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', warnBeforeUnload);
+      for (const documentId of pending) void flushPendingUpdate(documentId);
+    };
+  }, [flushPendingUpdate]);
 
   // Handle field value change with debounced sync
   const handleFieldValueChangeWithSync = useCallback(
@@ -158,22 +181,12 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
         };
       });
 
-      // Track pending update
-      if (!pendingUpdates.current[documentId]) {
-        pendingUpdates.current[documentId] = {};
-      }
-      pendingUpdates.current[documentId][fieldId] = value;
-
-      // Clear existing timer for this document
-      if (debounceTimers.current[documentId]) {
-        clearTimeout(debounceTimers.current[documentId]);
-      }
-
-      // Set new debounce timer
-      debounceTimers.current[documentId] = setTimeout(() => {
-        flushPendingUpdate(documentId);
-        delete debounceTimers.current[documentId];
-      }, DEBOUNCE_DELAY);
+      pendingUpdates.current.add(documentId);
+      clearTimeout(debounceTimers.current[documentId]);
+      debounceTimers.current[documentId] = setTimeout(
+        () => flushPendingUpdate(documentId),
+        DEBOUNCE_DELAY
+      );
     },
     [flushPendingUpdate]
   );
@@ -196,12 +209,8 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
         content: {},
       });
 
-      // Update document with API-assigned ID
-      const syncedDoc: Document = {
-        ...newDoc,
-        id: apiDoc.id,
-        key: apiDoc.key,
-      };
+      // Ids inside a document derive from its own id, so rebuild it with the saved one
+      const syncedDoc = apiDocumentToDocument(apiDoc);
 
       // Update project state
       setProject((prev) =>
@@ -222,7 +231,7 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('ドキュメントの作成に失敗しました');
+        setError('設計書の作成に失敗しました');
       }
     } finally {
       setIsSaving(false);
@@ -259,7 +268,7 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
       });
 
       // Clear any pending updates
-      delete pendingUpdates.current[documentId];
+      pendingUpdates.current.delete(documentId);
       if (debounceTimers.current[documentId]) {
         clearTimeout(debounceTimers.current[documentId]);
         delete debounceTimers.current[documentId];
@@ -268,7 +277,7 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('ドキュメントの削除に失敗しました');
+        setError('設計書の削除に失敗しました');
       }
     } finally {
       setIsSaving(false);
@@ -365,6 +374,69 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
     }
   }, []);
 
+  // Add imported documents to the project, keeping the links between them
+  const handleImportDocumentsWithSync = useCallback(async (states: DocumentEditorState[]) => {
+    const currentProject = projectRef.current;
+    if (!currentProject) return;
+
+    try {
+      setIsSaving(true);
+      // References need the saved ids, so create every document before filling any
+      const ids: string[] = [];
+      for (const { document } of states) {
+        const created = await apiCreateDocument(currentProject.id, {
+          title: document.title,
+          key: document.key,
+          kind: document.kind,
+          version: document.version,
+          content: {},
+        });
+        ids.push(created.id);
+      }
+      const adopted = adoptDocuments(states, (_, index) => ids[index]!);
+      for (const state of adopted) {
+        await apiUpdateDocument(state.document.id, { content: stateToContent(state) });
+      }
+
+      setDocumentStates((prev) => ({
+        ...prev,
+        ...Object.fromEntries(adopted.map((state) => [state.document.id, state])),
+      }));
+      setProject((prev) =>
+        prev
+          ? { ...prev, documents: [...prev.documents, ...adopted.map((state) => state.document)] }
+          : null
+      );
+    } catch (err) {
+      setError(
+        `インポートを完了できませんでした。途中まで追加されている場合があります。ページを再読み込みして確認してください${
+          err instanceof ApiError ? `（${err.message}）` : ''
+        }`
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
+  const handleReorderDocumentsWithSync = useCallback(async (documentIds: string[]) => {
+    const previous = projectRef.current;
+    if (!previous) return;
+
+    const byId = new Map(previous.documents.map((document) => [document.id, document]));
+    const documents = documentIds.flatMap((id) => byId.get(id) ?? []);
+    setProject((prev) => (prev ? { ...prev, documents } : null));
+
+    try {
+      setIsSaving(true);
+      await apiSetDocumentOrder(previous.id, documentIds);
+    } catch (err) {
+      setProject((prev) => (prev ? { ...prev, documents: previous.documents } : null));
+      setError(err instanceof ApiError ? err.message : '並び順を保存できませんでした');
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
   return {
     project,
     documentStates,
@@ -379,5 +451,7 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
     handleDeleteDocumentWithSync,
     handleDocumentTitleChangeWithSync,
     handleProjectTitleChangeWithSync,
+    handleImportDocumentsWithSync,
+    handleReorderDocumentsWithSync,
   };
 }

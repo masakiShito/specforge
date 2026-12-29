@@ -52,7 +52,7 @@ function getDocumentKindLabel(kind: string): string {
     'screen-spec': '画面設計書',
     'api-spec': 'API設計書',
     'er-spec': 'ER設計書',
-    'business-rule': 'ビジネスルール',
+    'business-rule': '業務ルール',
   };
   return labels[kind] ?? kind;
 }
@@ -194,7 +194,7 @@ function escapeMarkdownTableCell(text: string): string {
  * Generate filename for Markdown export
  */
 export function generateMarkdownFilename(document: Document): string {
-  const sanitizedTitle = document.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const sanitizedTitle = document.title.replace(/[^\p{L}\p{N}_-]/gu, '_');
   const timestamp = new Date().toISOString().slice(0, 10);
   return `${sanitizedTitle}_${timestamp}.md`;
 }

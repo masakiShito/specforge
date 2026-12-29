@@ -48,28 +48,28 @@ const tableStyle: CSSProperties = {
 };
 const thStyle: CSSProperties = {
   padding: '6px 8px',
-  borderBottom: '2px solid #E2E8F0',
+  borderBottom: '2px solid var(--line)',
   textAlign: 'left',
   fontWeight: 600,
   fontSize: '0.8rem',
-  color: '#334155',
-  backgroundColor: '#F8FAFC',
+  color: 'var(--ink-2)',
+  backgroundColor: 'var(--surface-2)',
 };
 const tdStyle: CSSProperties = {
   padding: '4px 6px',
-  borderBottom: '1px solid #F1F5F9',
+  borderBottom: '1px solid var(--bg)',
   verticalAlign: 'top',
 };
 
 function getCellInputStyle(hasError: boolean, hasWarning?: boolean): CSSProperties {
-  let border = '1px solid #E2E8F0';
-  let bg = '#FFFFFF';
+  let border = '1px solid var(--line)';
+  let bg = 'var(--surface)';
   if (hasError) {
-    border = '1.5px solid #EF4444';
-    bg = '#FFFBFB';
+    border = '1.5px solid var(--stop)';
+    bg = 'var(--stop-soft)';
   } else if (hasWarning) {
-    border = '1.5px solid #F59E0B';
-    bg = '#FFFEF5';
+    border = '1.5px solid var(--caution)';
+    bg = 'var(--caution-soft)';
   }
   return {
     width: '100%',
@@ -77,7 +77,7 @@ function getCellInputStyle(hasError: boolean, hasWarning?: boolean): CSSProperti
     borderRadius: '4px',
     padding: '5px 7px',
     fontSize: '0.825rem',
-    color: '#0F172A',
+    color: 'var(--ink)',
     backgroundColor: bg,
     boxSizing: 'border-box',
     outline: 'none',
@@ -95,15 +95,15 @@ function ColumnHeader({ column }: { column: Field }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '3px', whiteSpace: 'nowrap' }}>
         <span>{column.label}</span>
         {column.required && (
-          <span style={{ color: '#EF4444', fontSize: '0.7rem', fontWeight: 600 }}>*</span>
+          <span style={{ color: 'var(--stop)', fontSize: '0.7rem', fontWeight: 600 }}>*</span>
         )}
       </div>
       {desc && (
         <div
           style={{
             fontWeight: 400,
-            fontSize: '0.68rem',
-            color: '#64748B',
+            fontSize: '0.72rem',
+            color: 'var(--ink-3)',
             marginTop: '2px',
             lineHeight: '1.4',
             whiteSpace: 'normal',
@@ -120,8 +120,8 @@ function ColumnHeader({ column }: { column: Field }) {
                 border: 'none',
                 padding: 0,
                 marginLeft: '3px',
-                fontSize: '0.65rem',
-                color: '#3B82F6',
+                fontSize: '0.7rem',
+                color: 'var(--accent)',
                 cursor: 'pointer',
               }}
             >
@@ -182,10 +182,10 @@ export function TableFieldEditor({
   return (
     <div
       style={{
-        border: hasError ? '1.5px solid #EF4444' : '1px solid #E2E8F0',
+        border: hasError ? '1.5px solid var(--stop)' : '1px solid var(--line)',
         borderRadius: '6px',
         overflow: 'hidden',
-        backgroundColor: hasError ? '#FFFBFB' : '#FFFFFF',
+        backgroundColor: hasError ? 'var(--stop-soft)' : 'var(--surface)',
       }}
     >
       {/* Row count indicator for large tables */}
@@ -193,10 +193,10 @@ export function TableFieldEditor({
         <div
           style={{
             padding: '6px 10px',
-            backgroundColor: '#F0F9FF',
-            borderBottom: '1px solid #BAE6FD',
+            backgroundColor: 'var(--accent-soft)',
+            borderBottom: '1px solid var(--accent-line)',
             fontSize: '0.75rem',
-            color: '#0369A1',
+            color: 'var(--accent)',
           }}
         >
           大量データモード: {rows.length} 行（スクロールで表示）
@@ -218,7 +218,7 @@ export function TableFieldEditor({
               <tr
                 key={rowIndex}
                 style={{
-                  backgroundColor: isRowEmpty(row, columns) ? '#FFFBEB' : undefined,
+                  backgroundColor: isRowEmpty(row, columns) ? 'var(--caution-soft)' : undefined,
                   height: shouldVirtualize ? DEFAULT_ROW_HEIGHT : undefined,
                 }}
               >
@@ -244,11 +244,11 @@ export function TableFieldEditor({
                     type="button"
                     style={{
                       background: 'none',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid var(--line)',
                       borderRadius: '4px',
                       padding: '4px 8px',
                       fontSize: '0.7rem',
-                      color: '#94A3B8',
+                      color: 'var(--ink-3)',
                       cursor: 'pointer',
                     }}
                     onClick={() => handleDeleteRow(rowIndex)}
@@ -263,17 +263,21 @@ export function TableFieldEditor({
       </VirtualizedTableWrapper>
 
       <div
-        style={{ padding: '8px 10px', borderTop: '1px solid #F1F5F9', backgroundColor: '#FAFBFC' }}
+        style={{
+          padding: '8px 10px',
+          borderTop: '1px solid var(--bg)',
+          backgroundColor: 'var(--surface-2)',
+        }}
       >
         <button
           type="button"
           style={{
             background: 'none',
-            border: '1px solid #CBD5E1',
+            border: '1px solid var(--line-strong)',
             borderRadius: '6px',
             padding: '6px 14px',
             fontSize: '0.8rem',
-            color: '#475569',
+            color: 'var(--ink-2)',
             cursor: 'pointer',
             fontWeight: 500,
           }}
@@ -316,6 +320,7 @@ function renderCellInput(
         onSelect={(candidate) => onChange(candidate ? toReferenceValue(candidate) : undefined)}
         onNavigateToReference={onNavigateToReference}
         resolvedLabel={label}
+        ariaLabel={column.label}
         compact
       />
     );
@@ -324,6 +329,7 @@ function renderCellInput(
   if (column.valueType === 'enum') {
     return (
       <select
+        aria-label={column.label}
         style={inputStyle}
         value={typeof value === 'string' ? value : ''}
         onChange={(event) => onChange(event.target.value)}
@@ -342,6 +348,7 @@ function renderCellInput(
     const normalizedValue = typeof value === 'boolean' ? String(value) : '';
     return (
       <select
+        aria-label={column.label}
         style={inputStyle}
         value={normalizedValue}
         onChange={(event) =>
@@ -359,6 +366,7 @@ function renderCellInput(
     return (
       <input
         type="number"
+        aria-label={column.label}
         style={inputStyle}
         value={typeof value === 'number' ? value : ''}
         onChange={(event) =>
@@ -371,6 +379,7 @@ function renderCellInput(
   return (
     <input
       type="text"
+      aria-label={column.label}
       style={inputStyle}
       value={typeof value === 'string' ? value : ''}
       onChange={(event) => onChange(event.target.value)}

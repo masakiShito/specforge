@@ -13,8 +13,8 @@ export function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
   return (
     <div
       style={{
-        backgroundColor: '#FEE2E2',
-        border: '1px solid #FECACA',
+        backgroundColor: 'var(--stop-soft)',
+        border: '1px solid var(--stop-line)',
         borderRadius: '8px',
         padding: '12px 16px',
         display: 'flex',
@@ -35,12 +35,12 @@ export function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
           fillRule="evenodd"
           clipRule="evenodd"
           d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-          fill="#DC2626"
+          fill="var(--stop)"
         />
       </svg>
       <span
         style={{
-          color: '#991B1B',
+          color: 'var(--stop)',
           fontSize: '0.875rem',
           flex: 1,
         }}
@@ -58,7 +58,7 @@ export function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#991B1B',
+          color: 'var(--stop)',
         }}
         aria-label="閉じる"
       >

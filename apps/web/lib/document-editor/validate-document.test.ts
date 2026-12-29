@@ -18,7 +18,7 @@ function createTestDocument(overrides: Partial<Document> = {}): Document {
 
 function createTestState(
   document: Document,
-  fieldValues: Record<string, unknown> = {}
+  fieldValues: DocumentEditorState['fieldValues'] = {}
 ): DocumentEditorState {
   return {
     document,

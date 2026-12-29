@@ -1,0 +1,83 @@
+.card {
+  padding: 18px 20px 20px;
+  border: 2px solid var(--stop);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.stopped {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin: 0 0 8px;
+  color: var(--stop);
+  font-size: 0.825rem;
+  font-weight: 600;
+}
+
+.stopped span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.why {
+  margin: 6px 0 16px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modes button {
+  padding: 6px 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.modes button[aria-pressed='true'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.825rem;
+  font-weight: 600;
+}
+
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.submit span {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}

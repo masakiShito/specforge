@@ -14,21 +14,21 @@ const SEVERITY_CONFIG: Record<
   { color: string; backgroundColor: string; borderColor: string; label: string }
 > = {
   error: {
-    color: '#DC2626',
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
-    label: 'Error',
+    color: 'var(--stop)',
+    backgroundColor: 'var(--stop-soft)',
+    borderColor: 'var(--stop-line)',
+    label: 'エラー',
   },
   warning: {
-    color: '#D97706',
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
-    label: 'Warning',
+    color: 'var(--caution)',
+    backgroundColor: 'var(--caution-soft)',
+    borderColor: 'var(--caution-line)',
+    label: '警告',
   },
   info: {
-    color: '#64748B',
-    backgroundColor: '#F8FAFC',
-    borderColor: '#E2E8F0',
+    color: 'var(--ink-3)',
+    backgroundColor: 'var(--surface-2)',
+    borderColor: 'var(--line)',
     label: 'Info',
   },
 };
@@ -92,7 +92,7 @@ const severityBadgeStyle = (severity: ValidationSeverity): CSSProperties => {
   const config = SEVERITY_CONFIG[severity];
   return {
     display: 'inline-block',
-    fontSize: '0.65rem',
+    fontSize: '0.7rem',
     fontWeight: 600,
     color: config.color,
     backgroundColor: config.backgroundColor,
@@ -147,19 +147,22 @@ function ValidationItemCard({
         <span style={severityBadgeStyle(item.severity)}>
           {SEVERITY_CONFIG[item.severity].label}
         </span>
-        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#0F172A', flex: 1 }}>
+        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink)', flex: 1 }}>
           {item.label ?? item.message}
         </span>
         {onNavigate && (
-          <span style={{ fontSize: '0.7rem', color: '#94A3B8', flexShrink: 0 }} aria-hidden="true">
+          <span
+            style={{ fontSize: '0.7rem', color: 'var(--ink-3)', flexShrink: 0 }}
+            aria-hidden="true"
+          >
             →
           </span>
         )}
       </div>
 
       {/* Target */}
-      <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '3px' }}>
-        <span style={{ color: '#94A3B8' }}>対象：</span>
+      <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)', marginBottom: '3px' }}>
+        <span style={{ color: 'var(--ink-3)' }}>対象：</span>
         {showDocumentName && item.documentTitle && (
           <span style={{ fontWeight: 600 }}>{item.documentTitle} &gt; </span>
         )}
@@ -168,8 +171,8 @@ function ValidationItemCard({
 
       {/* Reason */}
       {item.reason && (
-        <div style={{ fontSize: '0.72rem', color: '#64748B', marginBottom: '3px' }}>
-          <span style={{ color: '#94A3B8' }}>理由：</span>
+        <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginBottom: '3px' }}>
+          <span style={{ color: 'var(--ink-3)' }}>理由：</span>
           {item.reason}
         </div>
       )}
@@ -177,7 +180,7 @@ function ValidationItemCard({
       {/* Fix */}
       {item.fix && (
         <div style={{ fontSize: '0.72rem', color: config.color, fontWeight: 500 }}>
-          <span style={{ color: '#94A3B8', fontWeight: 400 }}>対応：</span>
+          <span style={{ color: 'var(--ink-3)', fontWeight: 400 }}>対応：</span>
           {item.fix}
         </div>
       )}
@@ -242,7 +245,7 @@ function SeveritySection({
             style={{
               fontSize: '0.7rem',
               fontWeight: 600,
-              color: '#94A3B8',
+              color: 'var(--ink-3)',
               marginBottom: '4px',
               paddingLeft: '4px',
             }}
@@ -286,8 +289,8 @@ function DocumentSection({
             gap: '6px',
             marginBottom: '8px',
             padding: '6px 8px',
-            backgroundColor: group.isCurrent ? '#EFF6FF' : '#F8FAFC',
-            border: `1px solid ${group.isCurrent ? '#BFDBFE' : '#E2E8F0'}`,
+            backgroundColor: group.isCurrent ? 'var(--accent-soft)' : 'var(--surface-2)',
+            border: `1px solid ${group.isCurrent ? 'var(--accent-line)' : 'var(--line)'}`,
             borderRadius: '6px',
           }}
         >
@@ -295,7 +298,7 @@ function DocumentSection({
             style={{
               fontSize: '0.75rem',
               fontWeight: 700,
-              color: group.isCurrent ? '#1D4ED8' : '#334155',
+              color: group.isCurrent ? 'var(--accent)' : 'var(--ink-2)',
             }}
           >
             {group.documentTitle}
@@ -304,21 +307,21 @@ function DocumentSection({
             <span
               style={{
                 fontSize: '0.6rem',
-                color: '#3B82F6',
-                backgroundColor: '#DBEAFE',
+                color: 'var(--accent)',
+                backgroundColor: 'var(--accent-soft)',
                 borderRadius: '4px',
                 padding: '0 4px',
                 lineHeight: '1.6',
               }}
             >
-              現在のドキュメント
+              現在の設計書
             </span>
           )}
           <span
             style={{
               marginLeft: 'auto',
-              fontSize: '0.68rem',
-              color: '#94A3B8',
+              fontSize: '0.72rem',
+              color: 'var(--ink-3)',
             }}
           >
             {group.items.length} 件
@@ -346,7 +349,7 @@ export function ValidationPanel({ items, currentDocumentId, onNavigate }: Valida
         style={{
           padding: '16px',
           textAlign: 'center',
-          color: '#22C55E',
+          color: 'var(--go)',
           fontSize: '0.8rem',
           fontWeight: 500,
         }}

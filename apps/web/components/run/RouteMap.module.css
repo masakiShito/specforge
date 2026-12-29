@@ -1,0 +1,338 @@
+.map {
+  --name: 200px;
+  --rail: 400px;
+  display: grid;
+  gap: 20px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 24px;
+  padding: 12px 4px 4px;
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.summary strong {
+  white-space: nowrap;
+  color: var(--go);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 10px;
+}
+
+.bar span {
+  flex: 1;
+  min-width: 0;
+  background: var(--stop);
+}
+
+.bar [data-status='through'],
+.legend [data-status='through'] {
+  background: var(--go);
+}
+
+.bar [data-status='waived'],
+.legend [data-status='waived'] {
+  background: var(--caution-line);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 4px 20px;
+  padding: 0;
+  margin: -6px 0 0;
+  color: var(--ink-2);
+  font-size: 0.825rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend span {
+  width: 14px;
+  height: 6px;
+  background: var(--stop);
+}
+
+.screen {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.columns,
+.route {
+  display: grid;
+  grid-template-columns: var(--name) var(--rail) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.columns {
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+
+.columns h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.stations {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.event {
+  padding: 14px 0 10px;
+}
+
+.event + .event {
+  border-top: 1px solid var(--line);
+}
+
+.event h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 20px;
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+}
+
+.event h4 span {
+  color: var(--ink-3);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.event ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.noEvents {
+  padding: 16px 20px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.route {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.route:hover {
+  background: var(--surface-2);
+}
+
+.route:focus-visible {
+  outline-offset: -2px;
+}
+
+.outcome {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.rail {
+  display: grid;
+  align-self: stretch;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* The line runs from the centre of the first station to the centre of the last. */
+.rail > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--go);
+}
+
+.rail > span::before,
+.rail > span::after {
+  position: absolute;
+  top: calc(50% - 2px);
+  height: 4px;
+  background: currentcolor;
+  content: '';
+}
+
+.rail > span::before {
+  right: 50%;
+  left: 0;
+}
+
+.rail > span::after {
+  right: 0;
+  left: 50%;
+}
+
+.rail > span:first-child::before,
+.rail > span:last-child::after {
+  display: none;
+}
+
+.rail i {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 3px solid currentcolor;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.rail [data-visited='false'] i {
+  visibility: hidden;
+}
+
+/* The break: the line ends short of the station, and what follows is only a guess. */
+.rail [data-part='stop']::before {
+  right: calc(50% + 14px);
+}
+
+.rail [data-part='stop'] i {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--stop);
+  transform: rotate(45deg);
+}
+
+.rail [data-part='stop']::after,
+.rail [data-part='ahead']::before,
+.rail [data-part='ahead']::after {
+  top: calc(50% - 1px);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 9px);
+}
+
+.rail [data-part='stop']::after {
+  left: calc(50% + 14px);
+}
+
+.rail [data-part='ahead'] {
+  color: var(--line-strong);
+}
+
+.rail [data-part='ahead'] i {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+}
+
+.route[data-status='waived'] .rail > span {
+  color: var(--caution-line);
+}
+
+.ending {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.route[data-status='blocked'] .ending {
+  color: var(--stop);
+}
+
+.ending em {
+  margin-left: 8px;
+  color: var(--ink-3);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.empty {
+  max-width: 560px;
+  padding: 72px 24px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.empty p {
+  margin: 0 0 24px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1100px) {
+  .map {
+    --name: 150px;
+    --rail: 280px;
+  }
+}
+
+@media (max-width: 760px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columns,
+  .route {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 10px 14px;
+  }
+
+  .rail {
+    min-height: 28px;
+  }
+
+  .event h4 {
+    padding: 0 14px;
+  }
+
+  .route {
+    border-top: 1px solid var(--line);
+  }
+}

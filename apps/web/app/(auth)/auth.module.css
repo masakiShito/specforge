@@ -1,0 +1,93 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 380px);
+  align-items: center;
+  justify-content: center;
+  gap: 48px 96px;
+  min-height: 100vh;
+  padding: 40px 24px;
+}
+
+.brand {
+  margin: 0 0 24px;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+.pitch h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.5;
+}
+
+.pitch > p:not(.brand) {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.pitch svg {
+  display: block;
+  width: 100%;
+  margin: 28px 0;
+  overflow: visible;
+}
+
+.form {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.form h1 {
+  margin: 0 0 20px;
+  font-size: 1.3rem;
+}
+
+.form form {
+  display: grid;
+  gap: 16px;
+}
+
+.form label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form form button {
+  min-height: 42px;
+}
+
+.error {
+  padding: 10px 14px;
+  margin: 0 0 16px;
+  border: 1px solid var(--stop-line);
+  border-radius: 6px;
+  background: var(--stop-soft);
+  font-size: 0.875rem;
+}
+
+.alternative {
+  margin: 20px 0 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.alternative a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 480px);
+    align-content: start;
+  }
+
+  .form {
+    order: -1;
+    padding: 24px;
+  }
+}

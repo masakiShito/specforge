@@ -11,74 +11,78 @@
 export const colors = {
   // Primary
   primary: {
-    50: '#EFF6FF',
-    100: '#DBEAFE',
-    200: '#BFDBFE',
-    500: '#3B82F6',
-    600: '#2563EB',
-    700: '#1D4ED8',
+    50: 'var(--accent-soft)',
+    100: 'var(--accent-soft)',
+    200: 'var(--accent-line)',
+    500: 'var(--accent)',
+    600: 'var(--accent)',
+    700: 'var(--accent)',
   },
 
   // Neutral / Gray
   neutral: {
-    50: '#F8FAFC',
-    100: '#F1F5F9',
-    200: '#E2E8F0',
-    300: '#CBD5E1',
-    400: '#94A3B8',
-    500: '#64748B',
-    600: '#475569',
-    700: '#334155',
-    800: '#1E293B',
-    900: '#0F172A',
+    50: 'var(--surface-2)',
+    100: 'var(--bg)',
+    200: 'var(--line)',
+    300: 'var(--line-strong)',
+    400: 'var(--ink-3)',
+    500: 'var(--ink-3)',
+    600: 'var(--ink-2)',
+    700: 'var(--ink-2)',
+    800: 'var(--ink)',
+    900: 'var(--ink)',
   },
 
   // Semantic
   success: {
-    50: '#F0FDF4',
-    100: '#DCFCE7',
-    200: '#BBF7D0',
-    500: '#22C55E',
-    600: '#16A34A',
+    50: 'var(--go-soft)',
+    100: 'var(--go-soft)',
+    200: 'var(--go-line)',
+    500: 'var(--go)',
+    600: 'var(--go)',
   },
 
   warning: {
-    50: '#FFFBEB',
-    100: '#FEF3C7',
-    200: '#FDE68A',
-    500: '#F59E0B',
-    600: '#D97706',
+    50: 'var(--caution-soft)',
+    100: 'var(--caution-soft)',
+    200: 'var(--caution-line)',
+    500: 'var(--caution)',
+    600: 'var(--caution)',
   },
 
   error: {
-    50: '#FEF2F2',
-    100: '#FEE2E2',
-    200: '#FECACA',
-    500: '#EF4444',
-    600: '#DC2626',
+    50: 'var(--stop-soft)',
+    100: 'var(--stop-soft)',
+    200: 'var(--stop-line)',
+    500: 'var(--stop)',
+    600: 'var(--stop)',
   },
 
   info: {
-    50: '#EFF6FF',
-    100: '#DBEAFE',
-    200: '#BFDBFE',
-    500: '#3B82F6',
-    600: '#2563EB',
+    50: 'var(--accent-soft)',
+    100: 'var(--accent-soft)',
+    200: 'var(--accent-line)',
+    500: 'var(--accent)',
+    600: 'var(--accent)',
   },
 
   // Document kinds
   documentKind: {
-    screenSpec: { color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
-    apiSpec: { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    erSpec: { color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-    businessRule: { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
+    screenSpec: { color: 'var(--violet)', bg: 'var(--violet-soft)', border: 'var(--violet-line)' },
+    apiSpec: { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)' },
+    erSpec: { color: 'var(--accent)', bg: 'var(--accent-soft)', border: 'var(--accent-line)' },
+    businessRule: {
+      color: 'var(--caution)',
+      bg: 'var(--caution-soft)',
+      border: 'var(--caution-line)',
+    },
   },
 
   // Background
   background: {
-    page: '#F1F5F9',
-    card: '#FFFFFF',
-    subtle: '#F8FAFC',
+    page: 'var(--bg)',
+    card: 'var(--surface)',
+    subtle: 'var(--surface-2)',
   },
 } as const;
 
@@ -111,7 +115,7 @@ export const typography = {
   },
 
   fontSize: {
-    xs: '0.65rem',
+    xs: '0.7rem',
     sm: '0.75rem',
     base: '0.8rem',
     md: '0.875rem',

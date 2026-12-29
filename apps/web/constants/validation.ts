@@ -54,19 +54,19 @@ export const QUALITY_STATUS_LABELS = {
  */
 export const QUALITY_STATUS_COLORS = {
   good: {
-    color: '#22C55E',
-    bg: '#F0FDF4',
-    border: '#BBF7D0',
+    color: 'var(--go)',
+    bg: 'var(--go-soft)',
+    border: 'var(--go-line)',
   },
   caution: {
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
   'needs-improvement': {
-    color: '#EF4444',
-    bg: '#FEF2F2',
-    border: '#FECACA',
+    color: 'var(--stop)',
+    bg: 'var(--stop-soft)',
+    border: 'var(--stop-line)',
   },
 } as const;
 
@@ -100,33 +100,33 @@ export type SeverityLevel = keyof typeof SEVERITY_LEVELS;
 export const REFERENCE_TYPE_CONFIG = {
   'broken-ref': {
     label: '参照切れ',
-    color: '#DC2626',
-    bg: '#FEF2F2',
-    border: '#FECACA',
+    color: 'var(--stop)',
+    bg: 'var(--stop-soft)',
+    border: 'var(--stop-line)',
   },
   'orphan-api': {
     label: '未参照',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
   'orphan-screen': {
     label: '未接続',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
   'missing-event-target': {
     label: '対象不明',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
   'missing-api-connection': {
     label: 'API未接続',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
 } as const;
 
@@ -142,27 +142,27 @@ export type ReferenceType = keyof typeof REFERENCE_TYPE_CONFIG;
 export const DOCUMENT_KIND_CONFIG = {
   'screen-spec': {
     label: 'Screen',
-    color: '#7C3AED',
-    bg: '#F5F3FF',
-    border: '#DDD6FE',
+    color: 'var(--violet)',
+    bg: 'var(--violet-soft)',
+    border: 'var(--violet-line)',
   },
   'api-spec': {
     label: 'API',
-    color: '#059669',
-    bg: '#ECFDF5',
-    border: '#A7F3D0',
+    color: 'var(--go)',
+    bg: 'var(--go-soft)',
+    border: 'var(--go-line)',
   },
   'er-spec': {
     label: 'ER',
-    color: '#2563EB',
-    bg: '#EFF6FF',
-    border: '#BFDBFE',
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
+    border: 'var(--accent-line)',
   },
   'business-rule': {
     label: 'Rule',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
 } as const;
 

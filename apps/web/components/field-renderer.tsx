@@ -26,12 +26,12 @@ interface FieldRendererProps {
 function getInputStyle(hasError: boolean): CSSProperties {
   return {
     width: '100%',
-    border: hasError ? '1.5px solid #EF4444' : '1px solid #E2E8F0',
+    border: hasError ? '1.5px solid var(--stop)' : '1px solid var(--line)',
     borderRadius: '6px',
     padding: '8px 10px',
     fontSize: '0.875rem',
-    color: '#0F172A',
-    backgroundColor: hasError ? '#FFFBFB' : '#FFFFFF',
+    color: 'var(--ink)',
+    backgroundColor: hasError ? 'var(--stop-soft)' : 'var(--surface)',
     boxSizing: 'border-box',
     outline: 'none',
   };
@@ -57,6 +57,8 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
     return (
       <input
         ref={ref as Ref<HTMLInputElement>}
+        id={field.id}
+        aria-invalid={hasError || undefined}
         style={style}
         type="text"
         placeholder={field.placeholder ?? 'テキストを入力'}
@@ -68,6 +70,8 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
     return (
       <textarea
         ref={ref as Ref<HTMLTextAreaElement>}
+        id={field.id}
+        aria-invalid={hasError || undefined}
         style={{ ...style, minHeight: '100px', resize: 'vertical' }}
         placeholder={field.placeholder ?? 'テキストを入力'}
         value={typeof value === 'string' ? value : ''}
@@ -78,6 +82,8 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
     return (
       <input
         ref={ref as Ref<HTMLInputElement>}
+        id={field.id}
+        aria-invalid={hasError || undefined}
         style={style}
         type="number"
         value={typeof value === 'number' ? value : ''}
@@ -100,6 +106,7 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
 
     return (
       <ReferenceSelect
+        id={field.id}
         candidates={candidates}
         current={current}
         hasError={hasError}
@@ -118,6 +125,8 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
     return (
       <select
         ref={ref as Ref<HTMLSelectElement>}
+        id={field.id}
+        aria-invalid={hasError || undefined}
         style={style}
         value={normalizedValue}
         onChange={(event) =>
@@ -137,6 +146,8 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
     return (
       <select
         ref={ref as Ref<HTMLSelectElement>}
+        id={field.id}
+        aria-invalid={hasError || undefined}
         style={style}
         value={typeof value === 'string' ? value : ''}
         onChange={(event) => onValueChange(field.id, event.target.value)}
@@ -171,12 +182,12 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
   return (
     <div
       style={{
-        border: '1px dashed #FCA5A5',
+        border: '1px dashed var(--stop-line)',
         borderRadius: '6px',
         padding: '10px 12px',
-        color: '#EF4444',
+        color: 'var(--stop)',
         fontSize: '0.8rem',
-        backgroundColor: '#FEF2F2',
+        backgroundColor: 'var(--stop-soft)',
       }}
     >
       不明なフィールド型です

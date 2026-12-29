@@ -52,12 +52,12 @@ export function SectionForm({
   return (
     <section ref={containerRef}>
       <header
-        style={{ marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}
+        style={{ marginBottom: '16px', borderBottom: '1px solid var(--bg)', paddingBottom: '12px' }}
       >
-        <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, color: '#0F172A' }}>
+        <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, color: 'var(--ink)' }}>
           {section.title}
         </h2>
-        <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--ink-3)', fontSize: '0.75rem' }}>
           {section.required ? '必須セクション' : '任意セクション'}
         </p>
       </header>
@@ -69,13 +69,14 @@ export function SectionForm({
           return (
             <div key={field.id}>
               <label
+                htmlFor={field.id}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
                   fontWeight: 600,
                   fontSize: '0.875rem',
-                  color: '#334155',
+                  color: 'var(--ink-2)',
                   marginBottom: field.description ? '2px' : '6px',
                 }}
               >
@@ -84,7 +85,7 @@ export function SectionForm({
                   <>
                     <span
                       style={{
-                        color: '#EF4444',
+                        color: 'var(--stop)',
                         fontSize: '0.875rem',
                         lineHeight: 1,
                       }}
@@ -94,10 +95,10 @@ export function SectionForm({
                     </span>
                     <span
                       style={{
-                        fontSize: '0.65rem',
+                        fontSize: '0.7rem',
                         fontWeight: 600,
-                        color: '#EF4444',
-                        border: '1px solid #FCA5A5',
+                        color: 'var(--stop)',
+                        border: '1px solid var(--stop-line)',
                         borderRadius: '4px',
                         padding: '0 4px',
                         lineHeight: '1.6',
@@ -128,7 +129,7 @@ export function SectionForm({
                   style={{
                     marginTop: '4px',
                     fontSize: '0.72rem',
-                    color: '#EF4444',
+                    color: 'var(--stop)',
                     fontWeight: 500,
                   }}
                 >

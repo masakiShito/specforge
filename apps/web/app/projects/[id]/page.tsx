@@ -1,127 +1,88 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import Link from 'next/link';
 
-import { ProtectedRoute } from '../../../components/auth';
+import { ProtectedRoute, UserMenu } from '../../../components/auth';
 import { ErrorBanner } from '../../../components/common/ErrorBanner';
+import { LoadingScreen } from '../../../components/common/LoadingScreen';
 import { DocumentEditor } from '../../../components/document-editor';
+import type { ProjectStore } from '../../../hooks/project-store';
 import { useProjectSync } from '../../../hooks/useProjectSync';
 
 interface ProjectPageProps {
   params: { id: string };
 }
 
-function ProjectEditorContent({ projectId }: { projectId: string }) {
-  const router = useRouter();
-  const {
-    project,
-    documentStates,
-    isLoading,
-    isSaving,
-    error,
-    setProject,
-    setDocumentStates,
-    clearError,
-    handleFieldValueChangeWithSync,
-    handleAddDocumentWithSync,
-    handleDeleteDocumentWithSync,
-    handleDocumentTitleChangeWithSync,
-    handleProjectTitleChangeWithSync,
-  } = useProjectSync({ projectId });
+function ProjectWorkspace({ projectId }: { projectId: string }) {
+  const sync = useProjectSync({ projectId });
+  const { project, documentStates, isSaving, error, clearError } = sync;
 
-  if (isLoading) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          backgroundColor: '#F1F5F9',
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              border: '3px solid #E2E8F0',
-              borderTopColor: '#3B82F6',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite',
-              margin: '0 auto 16px',
-            }}
-          />
-          <p style={{ color: '#64748B', fontSize: '0.875rem' }}>読み込み中...</p>
-        </div>
-        <style>{`
-          @keyframes spin {
-            to { transform: rotate(360deg); }
+  const store = useMemo(
+    (): ProjectStore | undefined =>
+      project
+        ? {
+            project,
+            documentStates,
+            isSaving,
+            setFieldValue: sync.handleFieldValueChangeWithSync,
+            addDocument: sync.handleAddDocumentWithSync,
+            deleteDocument: sync.handleDeleteDocumentWithSync,
+            renameDocument: sync.handleDocumentTitleChangeWithSync,
+            renameProject: sync.handleProjectTitleChangeWithSync,
+            importDocuments: sync.handleImportDocumentsWithSync,
+            reorderDocuments: sync.handleReorderDocumentsWithSync,
           }
-        `}</style>
-      </div>
-    );
-  }
+        : undefined,
+    [
+      project,
+      documentStates,
+      isSaving,
+      sync.handleFieldValueChangeWithSync,
+      sync.handleAddDocumentWithSync,
+      sync.handleDeleteDocumentWithSync,
+      sync.handleDocumentTitleChangeWithSync,
+      sync.handleProjectTitleChangeWithSync,
+      sync.handleImportDocumentsWithSync,
+      sync.handleReorderDocumentsWithSync,
+    ]
+  );
 
-  if (error && !project) {
+  if (sync.isLoading) return <LoadingScreen />;
+
+  if (!store) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          backgroundColor: '#F1F5F9',
-          padding: '24px',
-          fontFamily:
-            "'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif",
-        }}
-      >
+      <main style={{ maxWidth: '560px', padding: '48px 20px', margin: '0 auto' }}>
         <ErrorBanner message={error} onDismiss={clearError} />
-        <button
-          type="button"
-          onClick={() => router.push('/projects')}
-          style={{
-            padding: '10px 20px',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            color: '#3B82F6',
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #3B82F6',
-            borderRadius: '8px',
-            cursor: 'pointer',
-          }}
-        >
+        <Link href="/projects" className="btn">
           プロジェクト一覧に戻る
-        </button>
-      </div>
+        </Link>
+      </main>
     );
-  }
-
-  if (!project) {
-    return null;
   }
 
   return (
-    <div>
+    <>
       {error && <ErrorBanner message={error} onDismiss={clearError} />}
       <DocumentEditor
-        externalProject={project}
-        externalDocumentStates={documentStates}
-        setExternalProject={setProject}
-        setExternalDocumentStates={setDocumentStates}
-        onFieldValueChange={handleFieldValueChangeWithSync}
-        onAddDocument={handleAddDocumentWithSync}
-        onDeleteDocument={handleDeleteDocumentWithSync}
-        onDocumentTitleChange={handleDocumentTitleChangeWithSync}
-        onProjectTitleChange={handleProjectTitleChangeWithSync}
-        isSaving={isSaving}
+        store={store}
+        headerEnd={
+          <>
+            <Link href="/projects" className="btn btn-quiet">
+              一覧
+            </Link>
+            <UserMenu />
+          </>
+        }
       />
-    </div>
+    </>
   );
 }
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   return (
     <ProtectedRoute>
-      <ProjectEditorContent projectId={params.id} />
+      <ProjectWorkspace projectId={params.id} />
     </ProtectedRoute>
   );
 }

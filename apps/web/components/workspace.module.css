@@ -1,0 +1,260 @@
+.workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.brand {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.views {
+  display: flex;
+  gap: 4px;
+}
+
+.views button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.925rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.views button::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 3px;
+  background: transparent;
+  content: '';
+}
+
+.views button:hover {
+  color: var(--ink);
+}
+
+.views button[aria-current='page'] {
+  color: var(--accent);
+}
+
+.views button[aria-current='page']::after {
+  background: var(--accent);
+}
+
+.badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--stop);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.saving {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1720px;
+  padding: 20px;
+  margin: 0 auto;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 16px;
+}
+
+.pane {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.documentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.segments {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.segments button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.825rem;
+  font-weight: 600;
+}
+
+.segments button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(20 33 43 / 18%);
+}
+
+.documentBody {
+  display: grid;
+  gap: 20px;
+}
+
+.empty {
+  max-width: 640px;
+  padding: 56px 24px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.empty p {
+  margin: 0 0 24px;
+  color: var(--ink-2);
+}
+
+.empty div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 1240px) {
+  .editor {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .editor > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 960px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px 12px 0;
+    gap: 4px 12px;
+  }
+
+  .views {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-x: auto;
+  }
+
+  .views button {
+    min-height: 44px;
+  }
+
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .main {
+    padding: 12px;
+  }
+
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .actions :global(.btn) {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions,
+  .views {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-left: -12px;
+  }
+
+  .actions > :last-child {
+    margin-left: auto;
+  }
+}

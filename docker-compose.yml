@@ -13,6 +13,13 @@ services:
       WATCHPACK_POLLING: "true"
     volumes:
       - .:/workspace
+      # Keep the packages installed in the image: the mount above would hide them.
+      - /workspace/node_modules
+      - /workspace/apps/web/node_modules
+      - /workspace/apps/web/.next
+      - /workspace/packages/document-schema/node_modules
+      - /workspace/packages/lint-rules/node_modules
+      - /workspace/packages/spec-runtime/node_modules
     depends_on:
       - api
 

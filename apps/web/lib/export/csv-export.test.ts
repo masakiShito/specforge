@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { exportTableToCsv, exportMultipleTablesToCsv, generateCsvFilename } from './csv-export';
 import type { Field } from '@specforge/document-schema';
+import type { TableRowValue } from '../document-editor/create-document-state';
 
 describe('exportTableToCsv', () => {
   const mockColumns: Field[] = [
@@ -80,7 +81,9 @@ describe('exportTableToCsv', () => {
   });
 
   it('should handle null and undefined values', () => {
-    const rowsWithNulls = [{ name: 'test', type: null, required: undefined }];
+    const rowsWithNulls = [
+      { name: 'test', type: null, required: undefined },
+    ] as unknown as TableRowValue[];
 
     const result = exportTableToCsv('テスト', mockColumns, rowsWithNulls);
 
@@ -100,8 +103,8 @@ describe('exportTableToCsv', () => {
         required: true,
         valueType: 'enum',
         options: [
-          { value: 'active', label: '有効' },
-          { value: 'inactive', label: '無効' },
+          { id: 'opt-active', value: 'active', label: '有効' },
+          { id: 'opt-inactive', value: 'inactive', label: '無効' },
         ],
       },
     ];
@@ -192,7 +195,7 @@ describe('generateCsvFilename', () => {
   it('should generate filename with table name', () => {
     const filename = generateCsvFilename('要素一覧');
 
-    expect(filename).toMatch(/^_+_\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(filename).toMatch(/^要素一覧_\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
   it('should include document title when provided', () => {
@@ -209,10 +212,9 @@ describe('generateCsvFilename', () => {
     expect(filename).toMatch(/\.csv$/);
   });
 
-  it('should sanitize Japanese characters', () => {
-    const filename = generateCsvFilename('テーブル名');
+  it('should keep Japanese and replace characters file systems reject', () => {
+    const filename = generateCsvFilename('入力/出力:一覧');
 
-    expect(filename).not.toContain('テーブル名');
-    expect(filename).toMatch(/\.csv$/);
+    expect(filename).toMatch(/^入力_出力_一覧_.*\.csv$/);
   });
 });

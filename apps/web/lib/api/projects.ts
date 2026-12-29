@@ -3,7 +3,7 @@
  * Functions for managing projects and documents via the backend API
  */
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from './client';
+import { apiGet, apiPost, apiPut, apiDelete } from './client';
 
 // =============================================================================
 // API Response Types (matching backend Pydantic models)
@@ -67,10 +67,6 @@ export interface DocumentUpdateRequest {
   version?: string;
   content?: Record<string, unknown>;
   description?: string | null;
-}
-
-export interface DocumentReorderRequest {
-  new_order: number;
 }
 
 // =============================================================================
@@ -144,16 +140,13 @@ export async function deleteDocument(documentId: string): Promise<void> {
 }
 
 /**
- * Reorder a document within its project
+ * Set the order of every document in a project
  */
-export async function reorderDocument(
+export async function setDocumentOrder(
   projectId: string,
-  documentId: string,
-  newOrder: number
-): Promise<ApiDocument> {
-  const data: DocumentReorderRequest = { new_order: newOrder };
-  return apiPatch<ApiDocument>(
-    `/api/v1/projects/${projectId}/documents/${documentId}/reorder`,
-    data
-  );
+  documentIds: string[]
+): Promise<ApiProject> {
+  return apiPut<ApiProject>(`/api/v1/projects/${projectId}/document-order`, {
+    document_ids: documentIds,
+  });
 }

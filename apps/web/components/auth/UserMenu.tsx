@@ -37,16 +37,16 @@ export function UserMenu() {
           alignItems: 'center',
           gap: '8px',
           padding: '6px 12px',
-          backgroundColor: isOpen ? '#F1F5F9' : 'transparent',
-          border: '1px solid #E2E8F0',
+          backgroundColor: isOpen ? 'var(--bg)' : 'transparent',
+          border: '1px solid var(--line)',
           borderRadius: '6px',
           cursor: 'pointer',
           fontSize: '0.875rem',
-          color: '#374151',
+          color: 'var(--ink-2)',
           transition: 'background-color 0.15s',
         }}
         onMouseEnter={(e) => {
-          if (!isOpen) e.currentTarget.style.backgroundColor = '#F8FAFC';
+          if (!isOpen) e.currentTarget.style.backgroundColor = 'var(--surface-2)';
         }}
         onMouseLeave={(e) => {
           if (!isOpen) e.currentTarget.style.backgroundColor = 'transparent';
@@ -57,8 +57,8 @@ export function UserMenu() {
             width: '28px',
             height: '28px',
             borderRadius: '50%',
-            backgroundColor: '#3B82F6',
-            color: '#FFFFFF',
+            backgroundColor: 'var(--accent)',
+            color: 'var(--on-accent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -90,7 +90,7 @@ export function UserMenu() {
         >
           <path
             d="M3 4.5L6 7.5L9 4.5"
-            stroke="#64748B"
+            stroke="var(--ink-3)"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -104,8 +104,8 @@ export function UserMenu() {
             position: 'absolute',
             top: 'calc(100% + 4px)',
             right: 0,
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            backgroundColor: 'var(--surface)',
+            border: '1px solid var(--line)',
             borderRadius: '8px',
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
             minWidth: '180px',
@@ -116,13 +116,15 @@ export function UserMenu() {
           <div
             style={{
               padding: '12px 16px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--line)',
             }}
           >
-            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500, color: '#0F172A' }}>
+            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500, color: 'var(--ink)' }}>
               {user.name}
             </p>
-            <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#64748B' }}>{user.email}</p>
+            <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'var(--ink-3)' }}>
+              {user.email}
+            </p>
           </div>
           <div style={{ padding: '4px' }}>
             <button
@@ -136,12 +138,12 @@ export function UserMenu() {
                 borderRadius: '4px',
                 cursor: isLoading ? 'not-allowed' : 'pointer',
                 fontSize: '0.875rem',
-                color: '#DC2626',
+                color: 'var(--stop)',
                 textAlign: 'left',
                 transition: 'background-color 0.15s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FEE2E2';
+                e.currentTarget.style.backgroundColor = 'var(--stop-soft)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
