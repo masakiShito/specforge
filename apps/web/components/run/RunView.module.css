@@ -330,6 +330,12 @@
   .chooser {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* The header has two rows at this width. */
+  .stage {
+    top: 113px;
+    max-height: calc(100vh - 133px);
+  }
 }
 
 @media (max-width: 860px) {
