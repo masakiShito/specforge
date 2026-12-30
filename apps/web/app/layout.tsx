@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import './globals.css';
 import { Providers } from '../components/providers';
 
 export const metadata: Metadata = {
   title: 'SpecForge',
-  description: 'SpecForge — スキーマ駆動の設計書エディタ',
+  description: '設計書を試運転して、書かれていないことを見つける',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ja">
-      <body style={{ margin: 0, overflowX: 'hidden' as const }}>
+      <body>
         <Providers>{children}</Providers>
       </body>
     </html>

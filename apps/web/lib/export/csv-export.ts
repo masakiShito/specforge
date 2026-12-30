@@ -140,11 +140,11 @@ function escapeCsvCell(text: string, delimiter: string): string {
  * Generate filename for CSV export
  */
 export function generateCsvFilename(tableName: string, documentTitle?: string): string {
-  const sanitizedTable = tableName.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const sanitizedTable = tableName.replace(/[^\p{L}\p{N}_-]/gu, '_');
   const timestamp = new Date().toISOString().slice(0, 10);
 
   if (documentTitle) {
-    const sanitizedDoc = documentTitle.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const sanitizedDoc = documentTitle.replace(/[^\p{L}\p{N}_-]/gu, '_');
     return `${sanitizedDoc}_${sanitizedTable}_${timestamp}.csv`;
   }
 

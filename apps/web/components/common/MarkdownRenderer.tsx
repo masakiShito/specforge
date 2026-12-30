@@ -8,7 +8,7 @@ interface MarkdownRendererProps {
 const containerStyle: CSSProperties = {
   fontSize: '0.825rem',
   lineHeight: '1.7',
-  color: '#0F172A',
+  color: 'var(--ink)',
   wordBreak: 'break-word',
 };
 
@@ -17,20 +17,20 @@ const headingStyles: Record<string, CSSProperties> = {
     margin: '0 0 12px',
     fontSize: '1.25rem',
     fontWeight: 700,
-    color: '#0F172A',
-    borderBottom: '1px solid #E2E8F0',
+    color: 'var(--ink)',
+    borderBottom: '1px solid var(--line)',
     paddingBottom: '8px',
   },
-  h2: { margin: '20px 0 8px', fontSize: '1.05rem', fontWeight: 600, color: '#0F172A' },
-  h3: { margin: '16px 0 6px', fontSize: '0.925rem', fontWeight: 600, color: '#1E293B' },
+  h2: { margin: '20px 0 8px', fontSize: '1.05rem', fontWeight: 600, color: 'var(--ink)' },
+  h3: { margin: '16px 0 6px', fontSize: '0.925rem', fontWeight: 600, color: 'var(--ink)' },
 };
 
 const codeBlockStyle: CSSProperties = {
   display: 'block',
   margin: '8px 0',
   padding: '10px 12px',
-  backgroundColor: '#1E293B',
-  color: '#E2E8F0',
+  backgroundColor: 'var(--code-bg)',
+  color: 'var(--code-ink)',
   fontSize: '0.75rem',
   lineHeight: '1.5',
   borderRadius: '6px',
@@ -40,8 +40,8 @@ const codeBlockStyle: CSSProperties = {
 };
 
 const inlineCodeStyle: CSSProperties = {
-  backgroundColor: '#F1F5F9',
-  color: '#0F172A',
+  backgroundColor: 'var(--bg)',
+  color: 'var(--ink)',
   padding: '1px 5px',
   borderRadius: '3px',
   fontSize: '0.8em',
@@ -73,15 +73,15 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           },
           pre: ({ children }) => <pre style={{ margin: 0 }}>{children}</pre>,
           hr: () => (
-            <hr style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: '16px 0' }} />
+            <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '16px 0' }} />
           ),
           blockquote: ({ children }) => (
             <blockquote
               style={{
                 margin: '8px 0',
                 paddingLeft: '12px',
-                borderLeft: '3px solid #3B82F6',
-                color: '#64748B',
+                borderLeft: '3px solid var(--accent)',
+                color: 'var(--ink-3)',
               }}
             >
               {children}

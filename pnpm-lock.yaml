@@ -52,6 +52,9 @@ importers:
       '@specforge/lint-rules':
         specifier: workspace:*
         version: link:../../packages/lint-rules
+      '@specforge/spec-runtime':
+        specifier: workspace:*
+        version: link:../../packages/spec-runtime
       next:
         specifier: 14.2.18
         version: 14.2.18(@babel/core@7.29.0)(@playwright/test@1.60.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -108,6 +111,19 @@ importers:
   packages/editor-engine: {}
 
   packages/lint-rules:
+    dependencies:
+      '@specforge/document-schema':
+        specifier: workspace:*
+        version: link:../document-schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.10.5)(jsdom@25.0.1)
+
+  packages/spec-runtime:
     dependencies:
       '@specforge/document-schema':
         specifier: workspace:*

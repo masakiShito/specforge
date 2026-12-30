@@ -22,11 +22,11 @@ function StatusBadge({ info }: { info: SectionStatusInfo }) {
   return (
     <span
       style={{
-        fontSize: '0.65rem',
+        fontSize: '0.7rem',
         fontWeight: 600,
         color: info.color,
         backgroundColor: info.backgroundColor,
-        border: `1px solid ${info.color}20`,
+        border: '1px solid var(--line)',
         borderRadius: '4px',
         padding: '0 5px',
         lineHeight: '1.6',
@@ -43,7 +43,7 @@ function IssueBadge({ count, color, bg }: { count: number; color: string; bg: st
   return (
     <span
       style={{
-        fontSize: '0.65rem',
+        fontSize: '0.7rem',
         fontWeight: 600,
         color,
         backgroundColor: bg,
@@ -67,7 +67,16 @@ export function SectionList({
 }: SectionListProps) {
   return (
     <nav aria-label="セクション一覧">
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
+      <ul
+        style={{
+          listStyle: 'none',
+          margin: 0,
+          padding: 0,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '6px',
+        }}
+      >
         {sections.map((section) => {
           const isSelected = section.id === selectedSectionId;
           const missingCount = missingRequiredBySection[section.id] ?? 0;
@@ -80,14 +89,15 @@ export function SectionList({
             <li key={section.id}>
               <button
                 type="button"
+                aria-current={isSelected ? 'true' : undefined}
                 onClick={() => onSelectSection(section.id)}
                 style={{
                   width: '100%',
                   textAlign: 'left',
-                  border: isSelected ? '2px solid #3B82F6' : '1px solid #E2E8F0',
+                  border: `1px solid var(${isSelected ? '--accent' : '--line'})`,
                   borderRadius: '6px',
-                  padding: '10px 12px',
-                  backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
+                  padding: '7px 11px',
+                  backgroundColor: isSelected ? 'var(--accent-soft)' : 'var(--surface)',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
@@ -100,19 +110,27 @@ export function SectionList({
                     gap: '8px',
                   }}
                 >
-                  <span style={{ fontWeight: 600, fontSize: '0.875rem', color: '#0F172A' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--ink)' }}>
                     {section.title}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
                     <StatusBadge info={statusInfo} />
                     {issueCounts && issueCounts.error > 0 && (
-                      <IssueBadge count={issueCounts.error} color="#FFFFFF" bg="#EF4444" />
+                      <IssueBadge
+                        count={issueCounts.error}
+                        color="var(--on-accent)"
+                        bg="var(--stop)"
+                      />
                     )}
                     {issueCounts && issueCounts.warning > 0 && (
-                      <IssueBadge count={issueCounts.warning} color="#92400E" bg="#FDE68A" />
+                      <IssueBadge
+                        count={issueCounts.warning}
+                        color="var(--caution)"
+                        bg="var(--caution-line)"
+                      />
                     )}
                     {!issueCounts && missingCount > 0 && (
-                      <IssueBadge count={missingCount} color="#FFFFFF" bg="#EF4444" />
+                      <IssueBadge count={missingCount} color="var(--on-accent)" bg="var(--stop)" />
                     )}
                   </div>
                 </div>

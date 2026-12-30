@@ -24,7 +24,7 @@ export function enrichValidation(warnings: ValidationWarning[]): ValidationItem[
       ...warning,
       severity: 'error' as const,
       label: `必須項目が未入力です`,
-      reason: `「${warning.fieldLabel}」は設計書に必須の情報です。この項目が未入力のままだと、ドキュメントとして不完全になります。`,
+      reason: `「${warning.fieldLabel}」は設計書に必須の情報です。この項目が未入力のままだと、設計書として不完全になります。`,
       fix: buildFix(warning),
     };
   });

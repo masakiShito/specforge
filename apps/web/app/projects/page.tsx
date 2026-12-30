@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { ProtectedRoute } from '../../components/auth';
+import { ProtectedRoute, UserMenu } from '../../components/auth';
+import { Dialog } from '../../components/common/Dialog';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
 import {
   listProjects,
@@ -12,12 +14,16 @@ import {
   ApiError,
   type ApiProjectListItem,
 } from '../../lib/api';
+import styles from './projects.module.css';
 
-function slugify(input: string): string {
-  return input
+/** Titles are often Japanese and leave nothing to build a key from, so always add a unique end. */
+function createKey(title: string): string {
+  const slug = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return `${slug || 'project'}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function ProjectsListContent() {
@@ -28,7 +34,6 @@ function ProjectsListContent() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const [newProjectTitle, setNewProjectTitle] = useState('');
-  const [newProjectKey, setNewProjectKey] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -53,13 +58,6 @@ function ProjectsListContent() {
     loadProjects();
   }, []);
 
-  // Auto-generate key from title
-  useEffect(() => {
-    if (newProjectTitle) {
-      setNewProjectKey(slugify(newProjectTitle) || 'project');
-    }
-  }, [newProjectTitle]);
-
   const handleCreateProject = useCallback(async () => {
     if (!newProjectTitle.trim()) return;
 
@@ -68,11 +66,10 @@ function ProjectsListContent() {
       setError(null);
       const project = await createProject({
         title: newProjectTitle.trim(),
-        key: newProjectKey || slugify(newProjectTitle) || 'project',
+        key: createKey(newProjectTitle),
       });
       setShowCreateModal(false);
       setNewProjectTitle('');
-      setNewProjectKey('');
       router.push(`/projects/${project.id}`);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -83,7 +80,7 @@ function ProjectsListContent() {
     } finally {
       setIsCreating(false);
     }
-  }, [newProjectTitle, newProjectKey, router]);
+  }, [newProjectTitle, router]);
 
   const handleDeleteProject = useCallback(async (projectId: string) => {
     try {
@@ -104,349 +101,126 @@ function ProjectsListContent() {
   }, []);
 
   return (
-    <main
-      style={{
-        fontFamily:
-          "'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif",
-        backgroundColor: '#F1F5F9',
-        minHeight: '100vh',
-        padding: '24px',
-        boxSizing: 'border-box',
-      }}
-    >
-      <header style={{ marginBottom: '24px' }}>
-        <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#0F172A' }}>
-          SpecForge
-        </h1>
-        <p style={{ margin: '4px 0 0', color: '#64748B', fontSize: '0.875rem' }}>
-          プロジェクト一覧
-        </p>
+    <>
+      <header className={styles.header}>
+        <span>SpecForge</span>
+        <UserMenu />
       </header>
-
-      <ErrorBanner message={error} onDismiss={() => setError(null)} />
-
-      <div style={{ marginBottom: '16px' }}>
-        <button
-          type="button"
-          onClick={() => setShowCreateModal(true)}
-          style={{
-            padding: '10px 20px',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            color: '#FFFFFF',
-            backgroundColor: '#3B82F6',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            transition: 'background-color 0.15s',
-          }}
-        >
-          新規プロジェクト
-        </button>
-      </div>
-
-      {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '48px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              border: '3px solid #E2E8F0',
-              borderTopColor: '#3B82F6',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite',
-              margin: '0 auto 16px',
-            }}
-          />
-          <p style={{ color: '#64748B', fontSize: '0.875rem' }}>読み込み中...</p>
-        </div>
-      ) : projects.length === 0 ? (
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '8px',
-            border: '1px solid #E2E8F0',
-            padding: '48px',
-            textAlign: 'center',
-          }}
-        >
-          <p style={{ color: '#64748B', fontSize: '0.875rem', margin: 0 }}>
-            プロジェクトがありません。新規プロジェクトを作成してください。
-          </p>
-        </div>
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: '16px',
-          }}
-        >
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '8px',
-                border: '1px solid #E2E8F0',
-                padding: '20px',
-                cursor: 'pointer',
-                transition: 'box-shadow 0.15s, border-color 0.15s',
-              }}
-              onClick={() => router.push(`/projects/${project.id}`)}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
-                e.currentTarget.style.borderColor = '#3B82F6';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = 'none';
-                e.currentTarget.style.borderColor = '#E2E8F0';
-              }}
+      <main className={styles.main}>
+        <div className={styles.head}>
+          <h1>プロジェクト</h1>
+          <div>
+            <Link href="/demo" className="btn btn-quiet">
+              サンプルを見る
+            </Link>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowCreateModal(true)}
             >
-              <h3
-                style={{ margin: '0 0 8px', fontSize: '1rem', fontWeight: 600, color: '#0F172A' }}
-              >
-                {project.title}
-              </h3>
-              <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#94A3B8' }}>
-                key: {project.key}
-              </p>
-              <p style={{ margin: '0 0 12px', fontSize: '0.75rem', color: '#64748B' }}>
-                {project.document_count} ドキュメント
-              </p>
-              {project.description && (
-                <p style={{ margin: '0 0 12px', fontSize: '0.8rem', color: '#475569' }}>
-                  {project.description}
-                </p>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              新規プロジェクト
+            </button>
+          </div>
+        </div>
+
+        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+
+        {isLoading ? (
+          <p className={styles.quiet} role="status">
+            読み込み中…
+          </p>
+        ) : projects.length === 0 ? (
+          <div className={styles.empty}>
+            <h2>最初のプロジェクトを作りましょう</h2>
+            <p>どんなものかを先に見たいときは、サンプルの設計書を試運転できます。</p>
+            <Link href="/demo" className="btn">
+              サンプルを試運転する
+            </Link>
+          </div>
+        ) : (
+          <ul className={styles.list}>
+            {projects.map((project) => (
+              <li key={project.id}>
+                <Link href={`/projects/${project.id}`}>
+                  <strong>{project.title}</strong>
+                  <span>
+                    設計書 {project.document_count}件
+                    {project.description && ` · ${project.description}`}
+                  </span>
+                </Link>
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowDeleteConfirm(project.id);
-                  }}
-                  style={{
-                    padding: '4px 8px',
-                    fontSize: '0.75rem',
-                    color: '#DC2626',
-                    backgroundColor: 'transparent',
-                    border: '1px solid #FECACA',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.15s',
-                  }}
+                  className="btn btn-quiet"
+                  aria-label={`「${project.title}」を削除`}
+                  onClick={() => setShowDeleteConfirm(project.id)}
                 >
                   削除
                 </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
 
-      {/* Create Project Modal */}
       {showCreateModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-          onClick={() => setShowCreateModal(false)}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              padding: '24px',
-              width: '100%',
-              maxWidth: '400px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        <Dialog title="新規プロジェクト" onClose={() => setShowCreateModal(false)}>
+          <form
+            className={styles.form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleCreateProject();
             }}
-            onClick={(e) => e.stopPropagation()}
           >
-            <h2 style={{ margin: '0 0 20px', fontSize: '1.125rem', fontWeight: 600 }}>
-              新規プロジェクト
-            </h2>
-            <div style={{ marginBottom: '16px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '6px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#374151',
-                }}
-              >
-                プロジェクト名 *
-              </label>
+            <label>
+              プロジェクト名
               <input
-                type="text"
+                className="input"
+                autoFocus
+                required
+                maxLength={100}
                 value={newProjectTitle}
                 onChange={(e) => setNewProjectTitle(e.target.value)}
-                placeholder="例: ユーザー管理システム"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  fontSize: '0.875rem',
-                  border: '1px solid #D1D5DB',
-                  borderRadius: '6px',
-                  boxSizing: 'border-box',
-                  outline: 'none',
-                }}
+                placeholder="例: 会員管理システム"
               />
-            </div>
-            <div style={{ marginBottom: '20px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '6px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#374151',
-                }}
-              >
-                プロジェクトキー *
-              </label>
-              <input
-                type="text"
-                value={newProjectKey}
-                onChange={(e) => setNewProjectKey(e.target.value)}
-                placeholder="例: user-management"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  fontSize: '0.875rem',
-                  border: '1px solid #D1D5DB',
-                  borderRadius: '6px',
-                  boxSizing: 'border-box',
-                  outline: 'none',
-                }}
-              />
-              <p style={{ margin: '4px 0 0', fontSize: '0.7rem', color: '#6B7280' }}>
-                URLやAPIで使用される識別子です（半角英数字とハイフン）
-              </p>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                style={{
-                  padding: '8px 16px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#374151',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #D1D5DB',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                }}
-              >
-                キャンセル
+            </label>
+            <div className={styles.buttons}>
+              <button type="button" className="btn" onClick={() => setShowCreateModal(false)}>
+                やめる
               </button>
               <button
-                type="button"
-                onClick={handleCreateProject}
+                type="submit"
+                className="btn btn-primary"
                 disabled={!newProjectTitle.trim() || isCreating}
-                style={{
-                  padding: '8px 16px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#FFFFFF',
-                  backgroundColor: !newProjectTitle.trim() || isCreating ? '#9CA3AF' : '#3B82F6',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: !newProjectTitle.trim() || isCreating ? 'not-allowed' : 'pointer',
-                }}
               >
-                {isCreating ? '作成中...' : '作成'}
+                {isCreating ? '作成中…' : '作成する'}
               </button>
             </div>
-          </div>
-        </div>
+          </form>
+        </Dialog>
       )}
 
-      {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-          onClick={() => setShowDeleteConfirm(null)}
+        <Dialog
+          title={`「${projects.find((item) => item.id === showDeleteConfirm)?.title}」を削除しますか？`}
+          onClose={() => setShowDeleteConfirm(null)}
         >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              padding: '24px',
-              width: '100%',
-              maxWidth: '400px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 style={{ margin: '0 0 12px', fontSize: '1.125rem', fontWeight: 600 }}>
-              プロジェクトを削除しますか？
-            </h2>
-            <p style={{ margin: '0 0 20px', fontSize: '0.875rem', color: '#6B7280' }}>
-              この操作は取り消せません。プロジェクト内のすべてのドキュメントも削除されます。
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(null)}
-                style={{
-                  padding: '8px 16px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#374151',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #D1D5DB',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                }}
-              >
-                キャンセル
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDeleteProject(showDeleteConfirm)}
-                disabled={isDeleting}
-                style={{
-                  padding: '8px 16px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  color: '#FFFFFF',
-                  backgroundColor: isDeleting ? '#F87171' : '#DC2626',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: isDeleting ? 'not-allowed' : 'pointer',
-                }}
-              >
-                {isDeleting ? '削除中...' : '削除'}
-              </button>
-            </div>
+          <p>中の設計書もすべて消えます。元には戻せません。</p>
+          <div className={styles.buttons}>
+            <button type="button" className="btn" onClick={() => setShowDeleteConfirm(null)}>
+              やめる
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => handleDeleteProject(showDeleteConfirm)}
+              disabled={isDeleting}
+            >
+              {isDeleting ? '削除中…' : '削除する'}
+            </button>
           </div>
-        </div>
+        </Dialog>
       )}
-
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
-    </main>
+    </>
   );
 }
 

@@ -17,7 +17,8 @@ export function downloadFile(content: string, filename: string, mimeType: string
   link.click();
 
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  // Give the browser time to start reading the file first.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**

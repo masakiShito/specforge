@@ -2,7 +2,7 @@
 
 from typing import Sequence
 
-from sqlalchemy import select, delete
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -42,11 +42,14 @@ class ProjectRepository:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def get_all(self, skip: int = 0, limit: int = 100) -> Sequence[Project]:
-        """Get all projects with pagination."""
+    async def get_accessible(
+        self, user_id: str, skip: int = 0, limit: int = 100
+    ) -> Sequence[Project]:
+        """Get the user's projects, plus those that have no recorded owner."""
         query = (
             select(Project)
             .options(selectinload(Project.documents))
+            .where(or_(Project.owner_id == user_id, Project.owner_id.is_(None)))
             .offset(skip)
             .limit(limit)
             .order_by(Project.updated_at.desc())

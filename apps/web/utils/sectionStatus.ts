@@ -14,23 +14,23 @@ export interface SectionStatusInfo {
 const STATUS_MAP: Record<SectionStatus, Omit<SectionStatusInfo, 'status'>> = {
   'not-started': {
     statusLabel: '未着手',
-    color: '#94A3B8',
-    backgroundColor: '#F1F5F9',
+    color: 'var(--ink-3)',
+    backgroundColor: 'var(--bg)',
   },
   'in-progress': {
     statusLabel: '入力中',
-    color: '#3B82F6',
-    backgroundColor: '#EFF6FF',
+    color: 'var(--accent)',
+    backgroundColor: 'var(--accent-soft)',
   },
   'needs-fix': {
     statusLabel: '要修正',
-    color: '#EF4444',
-    backgroundColor: '#FEF2F2',
+    color: 'var(--stop)',
+    backgroundColor: 'var(--stop-soft)',
   },
   complete: {
     statusLabel: '完了',
-    color: '#22C55E',
-    backgroundColor: '#F0FDF4',
+    color: 'var(--go)',
+    backgroundColor: 'var(--go-soft)',
   },
 };
 

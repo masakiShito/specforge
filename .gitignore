@@ -34,3 +34,12 @@ pnpm-debug.log*
 # misc
 *.swp
 *.swo
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Playwright
+test-results/
+playwright-report/

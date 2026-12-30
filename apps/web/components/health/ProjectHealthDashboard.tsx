@@ -10,6 +10,7 @@ import type {
 import type { ProjectValidationResult } from '../../lib/validation/validate-design-quality';
 import type { ValidationItem } from '../../types/validation';
 import { isReferenceValue } from '../../lib/reference/model';
+import styles from './health.module.css';
 import { calculateQualityScore } from '../../utils/qualityScore';
 
 /* ------------------------------------------------------------------ */
@@ -22,7 +23,6 @@ interface ProjectHealthDashboardProps {
   projectValidation: ProjectValidationResult;
   allValidationItems: ValidationItem[];
   onNavigateToDocument: (documentId: string, sectionId: string, fieldId: string) => void;
-  onBack: () => void;
 }
 
 interface DocumentHealthSummary {
@@ -58,47 +58,92 @@ interface UnconnectedReference {
 /* ------------------------------------------------------------------ */
 
 const KIND_COLORS: Record<string, { color: string; bg: string; border: string; label: string }> = {
-  'screen-spec': { color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE', label: 'Screen' },
-  'api-spec': { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', label: 'API' },
-  'er-spec': { color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', label: 'ER' },
-  'business-rule': { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', label: 'Rule' },
+  'screen-spec': {
+    color: 'var(--violet)',
+    bg: 'var(--violet-soft)',
+    border: 'var(--violet-line)',
+    label: '画面',
+  },
+  'api-spec': { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)', label: 'API' },
+  'er-spec': {
+    color: 'var(--accent)',
+    bg: 'var(--accent-soft)',
+    border: 'var(--accent-line)',
+    label: 'ER',
+  },
+  'business-rule': {
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
+    label: '業務ルール',
+  },
 };
 
 const STATUS_COLORS: Record<string, { color: string; bg: string; border: string; label: string }> =
   {
-    good: { color: '#22C55E', bg: '#F0FDF4', border: '#BBF7D0', label: '良好' },
-    caution: { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', label: '注意' },
-    'needs-improvement': { color: '#EF4444', bg: '#FEF2F2', border: '#FECACA', label: '要改善' },
+    good: { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)', label: '良好' },
+    caution: {
+      color: 'var(--caution)',
+      bg: 'var(--caution-soft)',
+      border: 'var(--caution-line)',
+      label: '注意',
+    },
+    'needs-improvement': {
+      color: 'var(--stop)',
+      bg: 'var(--stop-soft)',
+      border: 'var(--stop-line)',
+      label: '要改善',
+    },
   };
 
 const REF_TYPE_LABELS: Record<
   UnconnectedReference['type'],
   { label: string; color: string; bg: string; border: string }
 > = {
-  'broken-ref': { label: '参照切れ', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  'orphan-api': { label: '未参照', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  'orphan-screen': { label: '未接続', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  'missing-event-target': { label: '対象不明', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
+  'broken-ref': {
+    label: '参照切れ',
+    color: 'var(--stop)',
+    bg: 'var(--stop-soft)',
+    border: 'var(--stop-line)',
+  },
+  'orphan-api': {
+    label: '未参照',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
+  },
+  'orphan-screen': {
+    label: '未接続',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
+  },
+  'missing-event-target': {
+    label: '対象不明',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
+  },
   'missing-api-connection': {
     label: 'API未接続',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--caution)',
+    bg: 'var(--caution-soft)',
+    border: 'var(--caution-line)',
   },
 };
 
 const sectionTitleStyle: CSSProperties = {
   fontSize: '0.82rem',
   fontWeight: 700,
-  color: '#334155',
+  color: 'var(--ink-2)',
   margin: '0 0 10px',
 };
 
 const cardStyle: CSSProperties = {
-  border: '1px solid #E2E8F0',
+  border: '1px solid var(--line)',
   borderRadius: '8px',
   padding: '16px',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: 'var(--surface)',
 };
 
 /* ------------------------------------------------------------------ */
@@ -244,16 +289,16 @@ function collectUnconnectedReferences(
 
 function KindBadge({ kind }: { kind: string }) {
   const cfg = KIND_COLORS[kind] ?? {
-    color: '#64748B',
-    bg: '#F8FAFC',
-    border: '#E2E8F0',
+    color: 'var(--ink-3)',
+    bg: 'var(--surface-2)',
+    border: 'var(--line)',
     label: kind,
   };
   return (
     <span
       style={{
         display: 'inline-block',
-        fontSize: '0.65rem',
+        fontSize: '0.7rem',
         fontWeight: 600,
         color: cfg.color,
         backgroundColor: cfg.bg,
@@ -275,7 +320,7 @@ function StatusBadge({ status }: { status: DocumentHealthSummary['status'] }) {
     <span
       style={{
         display: 'inline-block',
-        fontSize: '0.65rem',
+        fontSize: '0.7rem',
         fontWeight: 600,
         color: cfg.color,
         backgroundColor: cfg.bg,
@@ -308,8 +353,8 @@ function SummaryStatCard({
     <div
       style={{
         padding: '14px 16px',
-        backgroundColor: isActive ? activeBg : '#F8FAFC',
-        border: `1px solid ${isActive ? activeBorder : '#E2E8F0'}`,
+        backgroundColor: isActive ? activeBg : 'var(--surface-2)',
+        border: `1px solid ${isActive ? activeBorder : 'var(--line)'}`,
         borderRadius: '8px',
         textAlign: 'center',
       }}
@@ -318,13 +363,13 @@ function SummaryStatCard({
         style={{
           fontSize: '1.5rem',
           fontWeight: 700,
-          color: isActive ? color : '#94A3B8',
+          color: isActive ? color : 'var(--ink-3)',
           lineHeight: 1.2,
         }}
       >
         {value}
       </div>
-      <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>{label}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginTop: '2px' }}>{label}</div>
     </div>
   );
 }
@@ -339,7 +384,6 @@ export function ProjectHealthDashboard({
   projectValidation,
   allValidationItems,
   onNavigateToDocument,
-  onBack,
 }: ProjectHealthDashboardProps) {
   const documentHealth = useMemo(
     () => computeDocumentHealth(project, allValidationItems),
@@ -400,29 +444,17 @@ export function ProjectHealthDashboard({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: '12px',
           marginBottom: '20px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button
-            type="button"
-            onClick={onBack}
-            style={{
-              padding: '6px 12px',
-              fontSize: '0.78rem',
-              fontWeight: 500,
-              color: '#3B82F6',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            ← エディタに戻る
-          </button>
-          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0F172A' }}>
-            プロジェクトヘルス — {project.title}
+        <div>
+          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--ink)' }}>
+            点検
           </h2>
+          <p className={styles.lead}>
+            必須項目や命名、参照が書式どおりかを見ます。設計が最後まで通るかは路線図で分かります。
+          </p>
         </div>
         <div
           style={{
@@ -435,111 +467,97 @@ export function ProjectHealthDashboard({
             padding: '4px 12px',
           }}
         >
-          Score: {projectScore.score} / 100 — {projectScore.statusLabel}
+          記入スコア {projectScore.score} / 100 — {projectScore.statusLabel}
         </div>
       </div>
 
       {/* Summary stats row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '12px',
-          marginBottom: '20px',
-        }}
-      >
+      <div className={styles.stats}>
         <SummaryStatCard
           value={project.documents.length}
-          label="ドキュメント数"
-          color="#3B82F6"
-          activeBg="#EFF6FF"
-          activeBorder="#BFDBFE"
+          label="設計書"
+          color="var(--accent)"
+          activeBg="var(--accent-soft)"
+          activeBorder="var(--accent-line)"
         />
         <SummaryStatCard
           value={totalErrors}
-          label="Error"
-          color="#DC2626"
-          activeBg="#FEF2F2"
-          activeBorder="#FECACA"
+          label="エラー"
+          color="var(--stop)"
+          activeBg="var(--stop-soft)"
+          activeBorder="var(--stop-line)"
         />
         <SummaryStatCard
           value={totalWarnings}
-          label="Warning"
-          color="#D97706"
-          activeBg="#FFFBEB"
-          activeBorder="#FDE68A"
+          label="警告"
+          color="var(--caution)"
+          activeBg="var(--caution-soft)"
+          activeBorder="var(--caution-line)"
         />
         <SummaryStatCard
           value={unconnectedRefs.length}
           label="未接続参照"
-          color="#EF4444"
-          activeBg="#FEF2F2"
-          activeBorder="#FECACA"
+          color="var(--stop)"
+          activeBg="var(--stop-soft)"
+          activeBorder="var(--stop-line)"
         />
       </div>
 
       {/* Kind breakdown bar */}
       <div style={{ ...cardStyle, marginBottom: '20px', padding: '12px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>種別内訳:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ink-3)' }}>
+            種別内訳:
+          </span>
           {Object.entries(kindCounts).map(([kind, count]) => (
             <span key={kind} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <KindBadge kind={kind} />
-              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#334155' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-2)' }}>
                 {count}
               </span>
             </span>
           ))}
-          <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>|</span>
-          <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
-            Info: <strong style={{ color: '#3B82F6' }}>{totalInfos}</strong>
+          <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)' }}>|</span>
+          <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)' }}>
+            情報: <strong style={{ color: 'var(--accent)' }}>{totalInfos}</strong>
           </span>
         </div>
       </div>
 
       {/* Two-column layout: documents + unconnected refs */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 380px',
-          gap: '16px',
-          alignItems: 'start',
-        }}
-      >
+      <div className={styles.columns}>
         {/* Left: Document status table */}
         <div style={cardStyle}>
-          <h3 style={sectionTitleStyle}>ドキュメント別ステータス</h3>
+          <h3 style={sectionTitleStyle}>設計書ごとの状態</h3>
 
           {/* Table header */}
           <div
+            className={styles.row}
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 80px 60px 60px 60px 70px',
-              gap: '8px',
               padding: '6px 10px',
-              borderBottom: '2px solid #E2E8F0',
-              fontSize: '0.68rem',
+              borderBottom: '2px solid var(--line)',
+              fontSize: '0.72rem',
               fontWeight: 600,
-              color: '#64748B',
+              color: 'var(--ink-3)',
               textTransform: 'uppercase' as const,
               letterSpacing: '0.03em',
             }}
           >
-            <span>ドキュメント</span>
+            <span>設計書</span>
             <span style={{ textAlign: 'center' }}>ステータス</span>
-            <span style={{ textAlign: 'center' }}>Error</span>
-            <span style={{ textAlign: 'center' }}>Warn</span>
-            <span style={{ textAlign: 'center' }}>Info</span>
-            <span style={{ textAlign: 'center' }}>Score</span>
+            <span style={{ textAlign: 'center' }}>エラー</span>
+            <span style={{ textAlign: 'center' }}>警告</span>
+            <span style={{ textAlign: 'center' }}>情報</span>
+            <span style={{ textAlign: 'center' }}>スコア</span>
           </div>
 
           {/* Table rows */}
           {sortedDocs.map((doc) => {
             const rowBg =
               doc.status === 'needs-improvement'
-                ? '#FFFBFB'
+                ? 'var(--stop-soft)'
                 : doc.status === 'caution'
-                  ? '#FFFDF7'
+                  ? 'var(--caution-soft)'
                   : 'transparent';
             return (
               <div
@@ -550,12 +568,10 @@ export function ProjectHealthDashboard({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleNavigate(doc.id);
                 }}
+                className={styles.row}
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 80px 60px 60px 60px 70px',
-                  gap: '8px',
                   padding: '8px 10px',
-                  borderBottom: '1px solid #F1F5F9',
+                  borderBottom: '1px solid var(--bg)',
                   fontSize: '0.78rem',
                   alignItems: 'center',
                   cursor: 'pointer',
@@ -570,7 +586,7 @@ export function ProjectHealthDashboard({
                   <span
                     style={{
                       fontWeight: 500,
-                      color: '#0F172A',
+                      color: 'var(--ink)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -586,7 +602,7 @@ export function ProjectHealthDashboard({
                   style={{
                     textAlign: 'center',
                     fontWeight: 600,
-                    color: doc.errorCount > 0 ? '#DC2626' : '#CBD5E1',
+                    color: doc.errorCount > 0 ? 'var(--stop)' : 'var(--line-strong)',
                   }}
                 >
                   {doc.errorCount}
@@ -595,7 +611,7 @@ export function ProjectHealthDashboard({
                   style={{
                     textAlign: 'center',
                     fontWeight: 600,
-                    color: doc.warningCount > 0 ? '#D97706' : '#CBD5E1',
+                    color: doc.warningCount > 0 ? 'var(--caution)' : 'var(--line-strong)',
                   }}
                 >
                   {doc.warningCount}
@@ -604,7 +620,7 @@ export function ProjectHealthDashboard({
                   style={{
                     textAlign: 'center',
                     fontWeight: 600,
-                    color: doc.infoCount > 0 ? '#3B82F6' : '#CBD5E1',
+                    color: doc.infoCount > 0 ? 'var(--accent)' : 'var(--line-strong)',
                   }}
                 >
                   {doc.infoCount}
@@ -619,7 +635,7 @@ export function ProjectHealthDashboard({
                   >
                     {doc.score}
                   </span>
-                  <span style={{ fontSize: '0.62rem', color: '#94A3B8' }}> /100</span>
+                  <span style={{ fontSize: '0.62rem', color: 'var(--ink-3)' }}> /100</span>
                 </span>
               </div>
             );
@@ -633,10 +649,10 @@ export function ProjectHealthDashboard({
             {unconnectedRefs.length > 0 && (
               <span
                 style={{
-                  fontSize: '0.68rem',
+                  fontSize: '0.72rem',
                   fontWeight: 600,
-                  color: '#FFFFFF',
-                  backgroundColor: '#EF4444',
+                  color: 'var(--on-accent)',
+                  backgroundColor: 'var(--stop)',
                   borderRadius: '9999px',
                   padding: '0 7px',
                   lineHeight: '1.7',
@@ -652,10 +668,10 @@ export function ProjectHealthDashboard({
               style={{
                 padding: '24px 16px',
                 textAlign: 'center',
-                color: '#22C55E',
+                color: 'var(--go)',
                 fontSize: '0.82rem',
-                backgroundColor: '#F0FDF4',
-                border: '1px solid #BBF7D0',
+                backgroundColor: 'var(--go-soft)',
+                border: '1px solid var(--go-line)',
                 borderRadius: '8px',
               }}
             >
@@ -711,7 +727,7 @@ export function ProjectHealthDashboard({
                         style={{
                           fontSize: '0.75rem',
                           fontWeight: 500,
-                          color: '#0F172A',
+                          color: 'var(--ink)',
                           flex: 1,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -721,7 +737,7 @@ export function ProjectHealthDashboard({
                         {item.sourceDocTitle}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: '#64748B', paddingLeft: '2px' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--ink-3)', paddingLeft: '2px' }}>
                       {item.message}
                     </div>
                   </div>

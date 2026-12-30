@@ -1,0 +1,217 @@
+:root {
+  color-scheme: light;
+  --bg: #eceff1;
+  --surface: #ffffff;
+  --surface-2: #f6f8f9;
+  --line: #d9dfe3;
+  --line-strong: #b4bfc6;
+  --ink: #14212b;
+  --ink-2: #3f4f5a;
+  --ink-3: #5b6a75;
+
+  --accent: #0b655e;
+  --accent-soft: #e1f0ee;
+  --accent-line: #9ccbc5;
+  --on-accent: #ffffff;
+
+  /* A run that gets through, one that stops, one deliberately left out. */
+  --go: #0b7a5e;
+  --go-soft: #e0f3ec;
+  --go-line: #9dd3c0;
+  --stop: #c2341a;
+  --stop-soft: #fdece7;
+  --stop-line: #f0b3a4;
+  --caution: #845b00;
+  --caution-soft: #fbf2dc;
+  --caution-line: #e5cd8f;
+  --violet: #6a46b0;
+  --violet-soft: #f1ecfa;
+  --violet-line: #cfc0ea;
+
+  --code-bg: #14212b;
+  --code-ink: #dfe6ea;
+  --shadow: 0 12px 32px rgb(20 33 43 / 16%);
+  --font:
+    'BIZ UDPGothic', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI',
+    Meiryo, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'BIZ UDGothic', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f171d;
+    --surface: #17222a;
+    --surface-2: #1d2a33;
+    --line: #2c3b45;
+    --line-strong: #4a5c68;
+    --ink: #e8eef1;
+    --ink-2: #bccad2;
+    --ink-3: #95a6b1;
+    --accent: #5cc4b7;
+    --accent-soft: #17383a;
+    --accent-line: #2d6964;
+    --on-accent: #08211f;
+    --go: #55c9a2;
+    --go-soft: #15372f;
+    --go-line: #2b6654;
+    --stop: #ff8a6f;
+    --stop-soft: #40211b;
+    --stop-line: #7d3d30;
+    --caution: #e0b65a;
+    --caution-soft: #372c14;
+    --caution-line: #6b5727;
+    --violet: #b79be8;
+    --violet-soft: #2c2440;
+    --violet-line: #55467a;
+    --code-bg: #0b1116;
+    --shadow: 0 12px 32px rgb(0 0 0 / 50%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--ink-3);
+  opacity: 0.85;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--ink-3);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  border-color: transparent;
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--stop);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.btn-danger {
+  border-color: var(--stop);
+  background: var(--stop);
+  color: var(--surface);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--stop) 85%, var(--ink));
+}

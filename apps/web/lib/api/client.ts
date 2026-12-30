@@ -3,7 +3,9 @@
  * Generic HTTP client functions with authentication and error handling
  */
 
-import { getAccessToken, clearTokens } from '../auth/storage';
+import { refreshToken } from '../auth/api';
+import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '../auth/storage';
+import { translateApiMessage } from './messages';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -68,7 +70,7 @@ export async function handleResponse<T>(response: Response): Promise<T> {
           .join(', ');
         errorCode = 'VALIDATION_ERROR';
       } else {
-        errorMessage = data.detail;
+        errorMessage = translateApiMessage(String(data.detail));
       }
     }
     if (data.code) {
@@ -81,13 +83,43 @@ export async function handleResponse<T>(response: Response): Promise<T> {
   return response.json();
 }
 
+let refreshing: Promise<boolean> | undefined;
+
+/** Get a new access token. Requests that expire together share one refresh. */
+function refreshSession(): Promise<boolean> {
+  refreshing ??= (async () => {
+    const token = getRefreshToken();
+    if (!token) return false;
+    try {
+      const tokens = await refreshToken(token);
+      setTokens(tokens.access_token, tokens.refresh_token);
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    refreshing = undefined;
+  });
+  return refreshing;
+}
+
+/**
+ * Send a request, renewing an expired access token once.
+ * Editing sessions outlast the token, so expiry must not lose a save.
+ */
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const request = () => fetch(`${API_BASE_URL}${path}`, { ...init, headers: getAuthHeaders() });
+  const response = await request();
+  if (response.status === 401 && (await refreshSession())) return request();
+  return response;
+}
+
 /**
  * Generic GET request
  */
 export async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(path, {
     method: 'GET',
-    headers: getAuthHeaders(),
   });
   return handleResponse<T>(response);
 }
@@ -96,9 +128,8 @@ export async function apiGet<T>(path: string): Promise<T> {
  * Generic POST request
  */
 export async function apiPost<T>(path: string, data?: unknown): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(path, {
     method: 'POST',
-    headers: getAuthHeaders(),
     body: data !== undefined ? JSON.stringify(data) : undefined,
   });
   return handleResponse<T>(response);
@@ -108,9 +139,8 @@ export async function apiPost<T>(path: string, data?: unknown): Promise<T> {
  * Generic PUT request
  */
 export async function apiPut<T>(path: string, data: unknown): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(path, {
     method: 'PUT',
-    headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
   return handleResponse<T>(response);
@@ -120,9 +150,8 @@ export async function apiPut<T>(path: string, data: unknown): Promise<T> {
  * Generic PATCH request
  */
 export async function apiPatch<T>(path: string, data: unknown): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(path, {
     method: 'PATCH',
-    headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
   return handleResponse<T>(response);
@@ -132,9 +161,8 @@ export async function apiPatch<T>(path: string, data: unknown): Promise<T> {
  * Generic DELETE request
  */
 export async function apiDelete(path: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(path, {
     method: 'DELETE',
-    headers: getAuthHeaders(),
   });
   await handleResponse<void>(response);
 }

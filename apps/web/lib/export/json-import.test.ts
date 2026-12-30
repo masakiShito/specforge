@@ -82,17 +82,17 @@ describe('importProjectFromJson', () => {
     }
   });
 
-  it('should regenerate IDs on import', () => {
+  it('should keep the exported IDs so that references still match', () => {
     const result = importProjectFromJson(JSON.stringify(validProjectExport));
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.project.id).not.toBe('project-1');
-      expect(result.data.project.documents[0].id).not.toBe('doc-1');
+      expect(result.data.project.id).toBe('project-1');
+      expect(result.data.project.documents[0].id).toBe('doc-1');
     }
   });
 
-  it('should preserve field values with new IDs', () => {
+  it('should preserve field values', () => {
     const result = importProjectFromJson(JSON.stringify(validProjectExport));
 
     expect(result.success).toBe(true);
@@ -196,17 +196,17 @@ describe('importDocumentFromJson', () => {
     }
   });
 
-  it('should regenerate IDs on import', () => {
+  it('should keep the exported IDs so that references still match', () => {
     const result = importDocumentFromJson(JSON.stringify(validDocumentExport));
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.document.id).not.toBe('doc-1');
-      expect(result.data.document.sections[0].id).not.toBe('section-1');
+      expect(result.data.document.id).toBe('doc-1');
+      expect(result.data.document.sections[0].id).toBe('section-1');
     }
   });
 
-  it('should preserve field values with new IDs', () => {
+  it('should preserve field values', () => {
     const result = importDocumentFromJson(JSON.stringify(validDocumentExport));
 
     expect(result.success).toBe(true);

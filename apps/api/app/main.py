@@ -3,7 +3,7 @@
 import os
 from contextlib import asynccontextmanager
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, status, Depends, Query
@@ -12,8 +12,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import get_db, init_db, close_db
-from .models import Project, Document
+from .models import Document, Project, User
 from .repositories import ProjectRepository, DocumentRepository
+from .auth.dependencies import get_current_active_user
 from .auth.routes import router as auth_router
 
 
@@ -165,6 +166,11 @@ class DocumentReorder(BaseModel):
     new_order: int = Field(..., description="New order position")
 
 
+class DocumentOrder(BaseModel):
+    """Request model for setting the order of every document in a project."""
+    document_ids: list[str] = Field(..., description="All document ids, in the new order")
+
+
 class ProjectCreate(BaseModel):
     """Request model for creating a project."""
     title: str = Field(..., description="Project title")
@@ -248,7 +254,7 @@ def project_to_response(project: Project) -> ProjectResponse:
                 content=doc.content,
                 description=doc.description,
             )
-            for doc in sorted(project.documents, key=lambda d: d.order)
+            for doc in sorted(project.documents, key=lambda d: (d.order, d.created_at))
         ],
     )
 
@@ -280,6 +286,61 @@ def document_to_response(document: Document) -> DocumentResponse:
 
 
 # ---------------------------------------------------------------------------
+# Access control
+# ---------------------------------------------------------------------------
+
+def can_access(project: Project, user: User) -> bool:
+    """
+    Whether a user may open a project.
+
+    Projects created before ownership was recorded have no owner. They stay open
+    to every signed-in user, because hiding them would look like data loss.
+    """
+    return project.owner_id is None or project.owner_id == user.id
+
+
+def is_uuid(value: str) -> bool:
+    """PostgreSQL raises on a malformed id, so check before querying."""
+    try:
+        UUID(value)
+    except ValueError:
+        return False
+    return True
+
+
+async def get_accessible_project(
+    project_id: str,
+    user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> Project:
+    """Load the project in the path. Someone else's project looks like a missing one."""
+    project = await ProjectRepository(db).get_by_id(project_id) if is_uuid(project_id) else None
+    if project is None or not can_access(project, user):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Project '{project_id}' not found",
+        )
+    return project
+
+
+async def get_accessible_document(
+    document_id: str,
+    user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> Document:
+    """Load the document in the path, if its project is accessible."""
+    document = await DocumentRepository(db).get_by_id(document_id) if is_uuid(document_id) else None
+    if document is not None:
+        project = await ProjectRepository(db).get_by_id(document.project_id)
+        if project is not None and can_access(project, user):
+            return document
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Document '{document_id}' not found",
+    )
+
+
+# ---------------------------------------------------------------------------
 # Routes: Health & Root
 # ---------------------------------------------------------------------------
 
@@ -303,17 +364,19 @@ def health_check() -> HealthResponse:
 async def list_projects(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
+    user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[ProjectListItem]:
-    """List all projects."""
+    """List the projects the user can open."""
     repo = ProjectRepository(db)
-    projects = await repo.get_all(skip=skip, limit=limit)
+    projects = await repo.get_accessible(user.id, skip=skip, limit=limit)
     return [project_to_list_item(p) for p in projects]
 
 
 @app.post("/api/v1/projects", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
 async def create_project(
     project_data: ProjectCreate,
+    user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> ProjectResponse:
     """Create a new project."""
@@ -331,6 +394,7 @@ async def create_project(
         title=project_data.title,
         key=project_data.key,
         description=project_data.description,
+        owner_id=user.id,
     )
     project = await repo.create(project)
     return project_to_response(project)
@@ -338,34 +402,20 @@ async def create_project(
 
 @app.get("/api/v1/projects/{project_id}", response_model=ProjectResponse)
 async def get_project(
-    project_id: str,
-    db: AsyncSession = Depends(get_db),
+    project: Project = Depends(get_accessible_project),
 ) -> ProjectResponse:
     """Get a project by ID."""
-    repo = ProjectRepository(db)
-    project = await repo.get_by_id(project_id)
-    if not project:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
     return project_to_response(project)
 
 
 @app.put("/api/v1/projects/{project_id}", response_model=ProjectResponse)
 async def update_project(
-    project_id: str,
     project_data: ProjectUpdate,
+    project: Project = Depends(get_accessible_project),
     db: AsyncSession = Depends(get_db),
 ) -> ProjectResponse:
     """Update an existing project."""
     repo = ProjectRepository(db)
-    project = await repo.get_by_id(project_id)
-    if not project:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
 
     if project_data.title is not None:
         project.title = project_data.title
@@ -378,17 +428,12 @@ async def update_project(
 
 @app.delete("/api/v1/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_project(
-    project_id: str,
+    project: Project = Depends(get_accessible_project),
     db: AsyncSession = Depends(get_db),
 ) -> None:
     """Delete a project by ID."""
     repo = ProjectRepository(db)
-    deleted = await repo.delete(project_id)
-    if not deleted:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
+    await repo.delete(project.id)
 
 
 # ---------------------------------------------------------------------------
@@ -397,21 +442,14 @@ async def delete_project(
 
 @app.get("/api/v1/projects/{project_id}/documents", response_model=list[DocumentResponse])
 async def list_documents(
-    project_id: str,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
+    project: Project = Depends(get_accessible_project),
     db: AsyncSession = Depends(get_db),
 ) -> list[DocumentResponse]:
     """List all documents in a project."""
-    project_repo = ProjectRepository(db)
-    if not await project_repo.exists(project_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
-
     doc_repo = DocumentRepository(db)
-    documents = await doc_repo.get_by_project(project_id, skip=skip, limit=limit)
+    documents = await doc_repo.get_by_project(project.id, skip=skip, limit=limit)
     return [document_to_response(d) for d in documents]
 
 
@@ -421,22 +459,15 @@ async def list_documents(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_document(
-    project_id: str,
     document_data: DocumentCreate,
+    project: Project = Depends(get_accessible_project),
     db: AsyncSession = Depends(get_db),
 ) -> DocumentResponse:
     """Create a new document in a project."""
-    project_repo = ProjectRepository(db)
-    if not await project_repo.exists(project_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
-
     doc_repo = DocumentRepository(db)
     document = Document(
         id=str(uuid4()),
-        project_id=project_id,
+        project_id=project.id,
         title=document_data.title,
         key=document_data.key,
         kind=document_data.kind,
@@ -450,34 +481,20 @@ async def create_document(
 
 @app.get("/api/v1/documents/{document_id}", response_model=DocumentResponse)
 async def get_document(
-    document_id: str,
-    db: AsyncSession = Depends(get_db),
+    document: Document = Depends(get_accessible_document),
 ) -> DocumentResponse:
     """Get a document by ID."""
-    doc_repo = DocumentRepository(db)
-    document = await doc_repo.get_by_id(document_id)
-    if not document:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Document '{document_id}' not found",
-        )
     return document_to_response(document)
 
 
 @app.put("/api/v1/documents/{document_id}", response_model=DocumentResponse)
 async def update_document(
-    document_id: str,
     document_data: DocumentUpdate,
+    document: Document = Depends(get_accessible_document),
     db: AsyncSession = Depends(get_db),
 ) -> DocumentResponse:
     """Update an existing document."""
     doc_repo = DocumentRepository(db)
-    document = await doc_repo.get_by_id(document_id)
-    if not document:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Document '{document_id}' not found",
-        )
 
     if document_data.title is not None:
         document.title = document_data.title
@@ -496,17 +513,12 @@ async def update_document(
 
 @app.delete("/api/v1/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(
-    document_id: str,
+    document: Document = Depends(get_accessible_document),
     db: AsyncSession = Depends(get_db),
 ) -> None:
     """Delete a document by ID."""
     doc_repo = DocumentRepository(db)
-    deleted = await doc_repo.delete(document_id)
-    if not deleted:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Document '{document_id}' not found",
-        )
+    await doc_repo.delete(document.id)
 
 
 @app.patch(
@@ -517,6 +529,7 @@ async def reorder_document(
     project_id: str,
     document_id: str,
     reorder_data: DocumentReorder,
+    _project: Project = Depends(get_accessible_project),
     db: AsyncSession = Depends(get_db),
 ) -> DocumentResponse:
     """Reorder a document within a project."""
@@ -538,14 +551,32 @@ async def reorder_document(
     return document_to_response(document)
 
 
+@app.put("/api/v1/projects/{project_id}/document-order", response_model=ProjectResponse)
+async def set_document_order(
+    order: DocumentOrder,
+    project: Project = Depends(get_accessible_project),
+    db: AsyncSession = Depends(get_db),
+) -> ProjectResponse:
+    """Set the order of every document in a project at once."""
+    documents = {document.id: document for document in project.documents}
+    if sorted(order.document_ids) != sorted(documents):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The document list has changed. Reload the project and try again",
+        )
+    for position, document_id in enumerate(order.document_ids):
+        documents[document_id].order = position
+    await db.flush()
+    return project_to_response(project)
+
+
 # ---------------------------------------------------------------------------
 # Routes: Validation
 # ---------------------------------------------------------------------------
 
 @app.post("/api/v1/projects/{project_id}/validate", response_model=ValidationResult)
 async def validate_project(
-    project_id: str,
-    db: AsyncSession = Depends(get_db),
+    project: Project = Depends(get_accessible_project),
 ) -> ValidationResult:
     """
     Validate a project and return validation results.
@@ -553,23 +584,15 @@ async def validate_project(
     This endpoint performs validation on the project and
     returns any issues found along with a quality score.
     """
-    repo = ProjectRepository(db)
-    project = await repo.get_by_id(project_id)
-    if not project:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project '{project_id}' not found",
-        )
-
     issues: list[ValidationIssue] = []
 
     # Basic validation: check for empty titles
     if not project.title.strip():
         issues.append(
             ValidationIssue(
-                id=f"{project_id}:title:empty",
+                id=f"{project.id}:title:empty",
                 severity="error",
-                document_id=project_id,
+                document_id=project.id,
                 section_id="",
                 field_id="title",
                 message="Project title is empty",

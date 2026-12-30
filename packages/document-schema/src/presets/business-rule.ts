@@ -13,7 +13,7 @@ export const businessRulePreset: Document = {
       key: 'overview',
       title: '概要',
       required: true,
-      description: 'ビジネスルールの概要・目的を記載します',
+      description: '業務ルールの概要・目的を記載します',
       fields: [
         {
           id: 'field-br-purpose',
@@ -21,8 +21,8 @@ export const businessRulePreset: Document = {
           label: '目的',
           required: true,
           valueType: 'textarea',
-          description: 'このビジネスルール定義書の目的と対象業務を記載します',
-          placeholder: '例: ECサイトにおける注文処理に関するビジネスルールを定義します。',
+          description: 'この業務ルール定義書の目的と対象業務を記載します',
+          placeholder: '例: ECサイトにおける注文処理に関する業務ルールを定義します。',
         },
         {
           id: 'field-br-scope',
@@ -30,7 +30,7 @@ export const businessRulePreset: Document = {
           label: '適用範囲',
           required: false,
           valueType: 'textarea',
-          description: 'このビジネスルールが適用される業務範囲・機能範囲を記載します',
+          description: 'この業務ルールが適用される業務範囲・機能範囲を記載します',
           placeholder: '例: カート処理、注文確定、在庫管理、配送処理',
         },
         {
@@ -39,7 +39,7 @@ export const businessRulePreset: Document = {
           label: '関係者',
           required: false,
           valueType: 'textarea',
-          description: 'このビジネスルールに関係するステークホルダーを記載します',
+          description: 'この業務ルールに関係するステークホルダーを記載します',
           placeholder: '例: 営業部門、経理部門、物流部門、顧客サポート',
         },
       ],
@@ -49,7 +49,7 @@ export const businessRulePreset: Document = {
       key: 'conditions',
       title: '前提条件',
       required: true,
-      description: 'ビジネスルールの前提条件を定義します',
+      description: '業務ルールの前提条件を定義します',
       fields: [
         {
           id: 'field-conditions-table',
@@ -57,7 +57,7 @@ export const businessRulePreset: Document = {
           label: '前提条件一覧',
           required: true,
           valueType: 'table',
-          description: 'ビジネスルールが適用される前提条件を定義します',
+          description: '業務ルールが適用される前提条件を定義します',
           table: {
             id: 'table-conditions',
             key: 'conditions',
@@ -111,21 +111,21 @@ export const businessRulePreset: Document = {
     {
       id: 'section-rules',
       key: 'rules',
-      title: 'ビジネスルール',
+      title: '業務ルール',
       required: true,
-      description: 'ビジネスルールを定義します',
+      description: '業務ルールを定義します',
       fields: [
         {
           id: 'field-rules-table',
           key: 'rules',
-          label: 'ビジネスルール一覧',
+          label: '業務ルール一覧',
           required: true,
           valueType: 'table',
-          description: '適用するビジネスルールを定義します',
+          description: '適用する業務ルールを定義します',
           table: {
             id: 'table-rules',
             key: 'rules',
-            title: 'ビジネスルール一覧',
+            title: '業務ルール一覧',
             required: true,
             columns: [
               {
@@ -134,7 +134,7 @@ export const businessRulePreset: Document = {
                 label: 'ルールID',
                 required: true,
                 valueType: 'text',
-                description: 'ビジネスルールの識別子',
+                description: '業務ルールの識別子',
               },
               {
                 id: 'col-rule-name',
@@ -142,7 +142,7 @@ export const businessRulePreset: Document = {
                 label: 'ルール名',
                 required: true,
                 valueType: 'text',
-                description: 'ビジネスルールの名称',
+                description: '業務ルールの名称',
               },
               {
                 id: 'col-rule-category',
@@ -223,7 +223,7 @@ export const businessRulePreset: Document = {
           label: '例外事項一覧',
           required: false,
           valueType: 'table',
-          description: 'ビジネスルールの例外事項を定義します',
+          description: '業務ルールの例外事項を定義します',
           table: {
             id: 'table-exceptions',
             key: 'exceptions',

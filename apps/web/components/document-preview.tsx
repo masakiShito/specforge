@@ -49,24 +49,23 @@ const pageStyle: CSSProperties = {
   maxHeight: 'calc(100vh - 160px)',
   overflowY: 'auto',
   padding: '32px 28px',
-  fontFamily:
-    "'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif",
+  fontFamily: 'var(--font)',
   lineHeight: 1.8,
-  color: '#1E293B',
+  color: 'var(--ink)',
 };
 
 const headerStyle: CSSProperties = {
   textAlign: 'center',
   marginBottom: '36px',
   paddingBottom: '24px',
-  borderBottom: '2px solid #334155',
+  borderBottom: '2px solid var(--ink-2)',
 };
 
 const kindBadgeStyle: CSSProperties = {
   display: 'inline-block',
   fontSize: '0.7rem',
   fontWeight: 600,
-  color: '#475569',
+  color: 'var(--ink-2)',
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   marginBottom: '8px',
@@ -76,13 +75,13 @@ const titleStyle: CSSProperties = {
   margin: '0 0 8px',
   fontSize: '1.4rem',
   fontWeight: 700,
-  color: '#0F172A',
+  color: 'var(--ink)',
   letterSpacing: '0.02em',
 };
 
 const metaStyle: CSSProperties = {
   fontSize: '0.75rem',
-  color: '#64748B',
+  color: 'var(--ink-3)',
 };
 
 const sectionStyle: CSSProperties = {
@@ -94,22 +93,22 @@ const sectionHeaderStyle: CSSProperties = {
   margin: '0 0 4px',
   fontSize: '1.05rem',
   fontWeight: 700,
-  color: '#0F172A',
+  color: 'var(--ink)',
   paddingBottom: '6px',
-  borderBottom: '1px solid #CBD5E1',
+  borderBottom: '1px solid var(--line-strong)',
 };
 
 const sectionDescStyle: CSSProperties = {
   margin: '0 0 14px',
   fontSize: '0.78rem',
-  color: '#64748B',
+  color: 'var(--ink-3)',
   lineHeight: 1.6,
 };
 
 const fieldRowStyle: CSSProperties = {
   display: 'flex',
   padding: '6px 0',
-  borderBottom: '1px solid #F1F5F9',
+  borderBottom: '1px solid var(--bg)',
   alignItems: 'baseline',
 };
 
@@ -118,7 +117,7 @@ const fieldLabelStyle: CSSProperties = {
   minWidth: '160px',
   fontSize: '0.8rem',
   fontWeight: 600,
-  color: '#475569',
+  color: 'var(--ink-2)',
   paddingRight: '12px',
   flexShrink: 0,
 };
@@ -126,7 +125,7 @@ const fieldLabelStyle: CSSProperties = {
 const fieldValueStyle: CSSProperties = {
   flex: 1,
   fontSize: '0.875rem',
-  color: '#1E293B',
+  color: 'var(--ink)',
   lineHeight: 1.7,
   whiteSpace: 'pre-wrap',
   wordBreak: 'break-word',
@@ -134,7 +133,7 @@ const fieldValueStyle: CSSProperties = {
 
 const emptyValueStyle: CSSProperties = {
   ...fieldValueStyle,
-  color: '#D1D5DB',
+  color: 'var(--line-strong)',
   fontSize: '0.78rem',
 };
 
@@ -142,7 +141,7 @@ const tableWrapStyle: CSSProperties = {
   marginTop: '4px',
   overflowX: 'auto',
   borderRadius: '4px',
-  border: '1px solid #D1D5DB',
+  border: '1px solid var(--line-strong)',
 };
 
 const tableStyle: CSSProperties = {
@@ -157,38 +156,38 @@ const thStyle: CSSProperties = {
   padding: '8px 12px',
   fontWeight: 600,
   fontSize: '0.75rem',
-  color: '#334155',
-  backgroundColor: '#F1F5F9',
-  borderBottom: '2px solid #CBD5E1',
+  color: 'var(--ink-2)',
+  backgroundColor: 'var(--bg)',
+  borderBottom: '2px solid var(--line-strong)',
   whiteSpace: 'nowrap',
 };
 
 const tdStyle: CSSProperties = {
   padding: '7px 12px',
-  color: '#1E293B',
-  borderBottom: '1px solid #E5E7EB',
+  color: 'var(--ink)',
+  borderBottom: '1px solid var(--line)',
   verticalAlign: 'top',
 };
 
 const tocStyle: CSSProperties = {
   margin: '0 0 32px',
   padding: '16px 20px',
-  backgroundColor: '#F8FAFC',
+  backgroundColor: 'var(--surface-2)',
   borderRadius: '6px',
-  border: '1px solid #E2E8F0',
+  border: '1px solid var(--line)',
 };
 
 const tocTitleStyle: CSSProperties = {
   margin: '0 0 8px',
   fontSize: '0.78rem',
   fontWeight: 700,
-  color: '#475569',
+  color: 'var(--ink-2)',
   letterSpacing: '0.04em',
 };
 
 const tocItemStyle: CSSProperties = {
   fontSize: '0.8rem',
-  color: '#3B82F6',
+  color: 'var(--accent)',
   lineHeight: 2,
   cursor: 'pointer',
 };
@@ -213,7 +212,7 @@ function PreviewTable({ field, rows }: { field: Field; rows: TableRowValue[] }) 
                 ...thStyle,
                 width: '36px',
                 textAlign: 'center',
-                color: '#94A3B8',
+                color: 'var(--ink-3)',
                 fontWeight: 400,
               }}
             >
@@ -230,10 +229,15 @@ function PreviewTable({ field, rows }: { field: Field; rows: TableRowValue[] }) 
           {rows.map((row, rowIndex) => (
             <tr
               key={rowIndex}
-              style={{ backgroundColor: rowIndex % 2 === 1 ? '#FAFBFC' : 'transparent' }}
+              style={{ backgroundColor: rowIndex % 2 === 1 ? 'var(--surface-2)' : 'transparent' }}
             >
               <td
-                style={{ ...tdStyle, textAlign: 'center', color: '#94A3B8', fontSize: '0.72rem' }}
+                style={{
+                  ...tdStyle,
+                  textAlign: 'center',
+                  color: 'var(--ink-3)',
+                  fontSize: '0.72rem',
+                }}
               >
                 {rowIndex + 1}
               </td>
@@ -243,7 +247,10 @@ function PreviewTable({ field, rows }: { field: Field; rows: TableRowValue[] }) 
                 const isEmpty = !displayValue;
 
                 return (
-                  <td key={col.id} style={{ ...tdStyle, color: isEmpty ? '#D1D5DB' : '#1E293B' }}>
+                  <td
+                    key={col.id}
+                    style={{ ...tdStyle, color: isEmpty ? 'var(--line-strong)' : 'var(--ink)' }}
+                  >
                     {isEmpty ? '—' : displayValue}
                   </td>
                 );
@@ -301,7 +308,9 @@ function PreviewSection({
   return (
     <div id={`section-${section.id}`} style={sectionStyle}>
       <h3 style={sectionHeaderStyle}>
-        <span style={{ color: '#94A3B8', fontWeight: 400, marginRight: '8px' }}>{index + 1}.</span>
+        <span style={{ color: 'var(--ink-3)', fontWeight: 400, marginRight: '8px' }}>
+          {index + 1}.
+        </span>
         {section.title}
       </h3>
       {section.description && <p style={sectionDescStyle}>{section.description}</p>}
@@ -379,11 +388,11 @@ export function DocumentPreview({ document, state }: DocumentPreviewProps) {
         style={{
           marginTop: '40px',
           paddingTop: '16px',
-          borderTop: '1px solid #E2E8F0',
+          borderTop: '1px solid var(--line)',
           textAlign: 'center',
         }}
       >
-        <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
+        <span style={{ fontSize: '0.7rem', color: 'var(--ink-3)' }}>
           {kindLabel} — {document.title} v{document.version}
         </span>
       </div>

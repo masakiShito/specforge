@@ -113,8 +113,8 @@ describe('apiDocumentToEditorState', () => {
       version: '1.0.0',
       order: 0,
       content: {
-        'field-purpose': 'User authentication',
-        'field-main-scenario': 'User enters credentials',
+        'overview/purpose': 'User authentication',
+        'usage-scenario/main-scenario': 'User enters credentials',
       },
       description: null,
     };
@@ -126,8 +126,8 @@ describe('apiDocumentToEditorState', () => {
     expect(result.document).toBeDefined();
     expect(result.document.id).toBe('doc-1');
     expect(result.fieldValues).toEqual({
-      'field-purpose': 'User authentication',
-      'field-main-scenario': 'User enters credentials',
+      'doc-1/overview/purpose': 'User authentication',
+      'doc-1/usage-scenario/main-scenario': 'User enters credentials',
     });
   });
 
@@ -297,7 +297,7 @@ describe('apiProjectToFullState', () => {
           kind: 'screen-spec',
           version: '1.0.0',
           order: 0,
-          content: { 'field-1': 'value1' },
+          content: { 'overview/purpose': 'value1' },
           description: null,
         },
         {
@@ -308,7 +308,7 @@ describe('apiProjectToFullState', () => {
           kind: 'api-spec',
           version: '1.0.0',
           order: 1,
-          content: { 'field-2': 'value2' },
+          content: { 'overview/purpose': 'value2' },
           description: null,
         },
       ],
@@ -323,9 +323,13 @@ describe('apiProjectToFullState', () => {
     expect(result.documentStates).toBeDefined();
     expect(Object.keys(result.documentStates)).toHaveLength(2);
     expect(result.documentStates['doc-1']).toBeDefined();
-    expect(result.documentStates['doc-1'].fieldValues).toEqual({ 'field-1': 'value1' });
+    expect(result.documentStates['doc-1'].fieldValues).toEqual({
+      'doc-1/overview/purpose': 'value1',
+    });
     expect(result.documentStates['doc-2']).toBeDefined();
-    expect(result.documentStates['doc-2'].fieldValues).toEqual({ 'field-2': 'value2' });
+    expect(result.documentStates['doc-2'].fieldValues).toEqual({
+      'doc-2/overview/purpose': 'value2',
+    });
   });
 
   it('should return empty documentStates for project with no documents', () => {

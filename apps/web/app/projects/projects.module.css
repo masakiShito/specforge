@@ -1,0 +1,106 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+.main {
+  max-width: 880px;
+  padding: 40px 20px;
+  margin: 0 auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.head div,
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.list a {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.list a:hover strong {
+  color: var(--accent);
+}
+
+.list span {
+  color: var(--ink-3);
+  font-size: 0.825rem;
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.empty p {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.form label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

@@ -89,15 +89,20 @@ function extractRelations(
 /* ------------------------------------------------------------------ */
 
 const KIND_BADGE: Record<string, { color: string; bg: string; border: string; label: string }> = {
-  'screen-spec': { color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE', label: 'Screen' },
-  'api-spec': { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', label: 'API' },
+  'screen-spec': {
+    color: 'var(--violet)',
+    bg: 'var(--violet-soft)',
+    border: 'var(--violet-line)',
+    label: 'Screen',
+  },
+  'api-spec': { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)', label: 'API' },
 };
 
 function KindBadge({ kind }: { kind: string }) {
   const cfg = KIND_BADGE[kind] ?? {
-    color: '#64748B',
-    bg: '#F8FAFC',
-    border: '#E2E8F0',
+    color: 'var(--ink-3)',
+    bg: 'var(--surface-2)',
+    border: 'var(--line)',
     label: kind,
   };
   return (
@@ -127,9 +132,9 @@ function BrokenBadge() {
         display: 'inline-block',
         fontSize: '0.6rem',
         fontWeight: 600,
-        color: '#DC2626',
-        backgroundColor: '#FEF2F2',
-        border: '1px solid #FECACA',
+        color: 'var(--stop)',
+        backgroundColor: 'var(--stop-soft)',
+        border: '1px solid var(--stop-line)',
         borderRadius: '4px',
         padding: '0 5px',
         lineHeight: '1.6',
@@ -143,7 +148,7 @@ function BrokenBadge() {
 
 const arrowStyle: CSSProperties = {
   fontSize: '0.75rem',
-  color: '#94A3B8',
+  color: 'var(--ink-3)',
   flexShrink: 0,
   padding: '0 2px',
 };
@@ -159,8 +164,16 @@ function RelationCard({
   onClickScreen?: () => void;
   onClickApi?: () => void;
 }) {
-  const bgColor = relation.broken ? '#FEF2F2' : highlight !== 'none' ? '#F0F9FF' : '#F8FAFC';
-  const borderColor = relation.broken ? '#FECACA' : highlight !== 'none' ? '#BAE6FD' : '#E2E8F0';
+  const bgColor = relation.broken
+    ? 'var(--stop-soft)'
+    : highlight !== 'none'
+      ? 'var(--accent-soft)'
+      : 'var(--surface-2)';
+  const borderColor = relation.broken
+    ? 'var(--stop-line)'
+    : highlight !== 'none'
+      ? 'var(--accent-line)'
+      : 'var(--line)';
 
   return (
     <div
@@ -191,10 +204,10 @@ function RelationCard({
           style={{
             fontSize: '0.75rem',
             fontWeight: highlight === 'screen' ? 700 : 500,
-            color: '#0F172A',
+            color: 'var(--ink)',
             cursor: onClickScreen ? 'pointer' : 'default',
             textDecoration: onClickScreen ? 'underline' : 'none',
-            textDecorationColor: '#CBD5E1',
+            textDecorationColor: 'var(--line-strong)',
           }}
         >
           {relation.screenDocTitle}
@@ -205,7 +218,7 @@ function RelationCard({
         <KindBadge kind="api-spec" />
         {relation.broken ? (
           <>
-            <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontStyle: 'italic' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--ink-3)', fontStyle: 'italic' }}>
               {relation.apiDocTitle}
             </span>
             <BrokenBadge />
@@ -221,10 +234,10 @@ function RelationCard({
             style={{
               fontSize: '0.75rem',
               fontWeight: highlight === 'api' ? 700 : 500,
-              color: '#0F172A',
+              color: 'var(--ink)',
               cursor: onClickApi ? 'pointer' : 'default',
               textDecoration: onClickApi ? 'underline' : 'none',
-              textDecorationColor: '#CBD5E1',
+              textDecorationColor: 'var(--line-strong)',
             }}
           >
             {relation.apiDocTitle}
@@ -234,17 +247,19 @@ function RelationCard({
 
       {/* Details */}
       {(relation.timing || relation.purpose) && (
-        <div style={{ marginTop: '4px', fontSize: '0.68rem', color: '#64748B' }}>
+        <div style={{ marginTop: '4px', fontSize: '0.72rem', color: 'var(--ink-3)' }}>
           {relation.timing && (
             <span>
-              <span style={{ color: '#94A3B8' }}>タイミング: </span>
+              <span style={{ color: 'var(--ink-3)' }}>タイミング: </span>
               {relation.timing}
             </span>
           )}
-          {relation.timing && relation.purpose && <span style={{ color: '#CBD5E1' }}> | </span>}
+          {relation.timing && relation.purpose && (
+            <span style={{ color: 'var(--line-strong)' }}> | </span>
+          )}
           {relation.purpose && (
             <span>
-              <span style={{ color: '#94A3B8' }}>目的: </span>
+              <span style={{ color: 'var(--ink-3)' }}>目的: </span>
               {relation.purpose}
             </span>
           )}
@@ -338,12 +353,12 @@ export function RelationshipPanel({
       <div
         style={{
           padding: '8px 10px',
-          backgroundColor: '#F8FAFC',
-          border: '1px solid #E2E8F0',
+          backgroundColor: 'var(--surface-2)',
+          border: '1px solid var(--line)',
           borderRadius: '6px',
           marginBottom: '10px',
           fontSize: '0.72rem',
-          color: '#475569',
+          color: 'var(--ink-2)',
           display: 'flex',
           gap: '12px',
           flexWrap: 'wrap',
@@ -359,7 +374,7 @@ export function RelationshipPanel({
           接続: <strong>{allRelations.length}</strong>
         </span>
         {brokenCount > 0 && (
-          <span style={{ color: '#DC2626', fontWeight: 600 }}>参照切れ: {brokenCount}</span>
+          <span style={{ color: 'var(--stop)', fontWeight: 600 }}>参照切れ: {brokenCount}</span>
         )}
       </div>
 
@@ -377,11 +392,15 @@ export function RelationshipPanel({
                 padding: '4px 0',
                 fontSize: '0.7rem',
                 fontWeight: isActive ? 600 : 400,
-                color: isActive ? (opt.id === 'broken' ? '#DC2626' : '#3B82F6') : '#64748B',
+                color: isActive
+                  ? opt.id === 'broken'
+                    ? 'var(--stop)'
+                    : 'var(--accent)'
+                  : 'var(--ink-3)',
                 backgroundColor: 'transparent',
                 border: 'none',
                 borderBottom: isActive
-                  ? `2px solid ${opt.id === 'broken' ? '#DC2626' : '#3B82F6'}`
+                  ? `2px solid ${opt.id === 'broken' ? 'var(--stop)' : 'var(--accent)'}`
                   : '2px solid transparent',
                 cursor: 'pointer',
               }}
@@ -393,8 +412,8 @@ export function RelationshipPanel({
                     marginLeft: '3px',
                     fontSize: '0.6rem',
                     fontWeight: 600,
-                    color: '#FFFFFF',
-                    backgroundColor: '#EF4444',
+                    color: 'var(--on-accent)',
+                    backgroundColor: 'var(--stop)',
                     borderRadius: '9999px',
                     padding: '0 4px',
                   }}
@@ -413,12 +432,12 @@ export function RelationshipPanel({
           style={{
             padding: '16px',
             textAlign: 'center',
-            color: '#94A3B8',
+            color: 'var(--ink-3)',
             fontSize: '0.78rem',
           }}
         >
           {filterMode === 'current'
-            ? '選択中のドキュメントに関連する接続はありません'
+            ? '選択中の設計書に関連する接続はありません'
             : filterMode === 'broken'
               ? '参照切れはありません'
               : 'Screen → API の接続はまだありません'}
@@ -431,7 +450,7 @@ export function RelationshipPanel({
             style={{
               fontSize: '0.7rem',
               fontWeight: 600,
-              color: screenDocId === currentDocumentId ? '#7C3AED' : '#475569',
+              color: screenDocId === currentDocumentId ? 'var(--violet)' : 'var(--ink-2)',
               marginBottom: '4px',
               paddingLeft: '2px',
             }}
@@ -442,8 +461,8 @@ export function RelationshipPanel({
                 style={{
                   marginLeft: '4px',
                   fontSize: '0.6rem',
-                  color: '#3B82F6',
-                  backgroundColor: '#DBEAFE',
+                  color: 'var(--accent)',
+                  backgroundColor: 'var(--accent-soft)',
                   borderRadius: '4px',
                   padding: '0 4px',
                   fontWeight: 500,
@@ -490,7 +509,7 @@ export function RelationshipPanel({
             style={{
               fontSize: '0.7rem',
               fontWeight: 600,
-              color: '#D97706',
+              color: 'var(--caution)',
               marginBottom: '6px',
               paddingLeft: '2px',
             }}
@@ -509,8 +528,8 @@ export function RelationshipPanel({
                 }}
                 style={{
                   padding: '6px 10px',
-                  backgroundColor: '#FFFBEB',
-                  border: '1px solid #FDE68A',
+                  backgroundColor: 'var(--caution-soft)',
+                  border: '1px solid var(--caution-line)',
                   borderRadius: '6px',
                   display: 'flex',
                   alignItems: 'center',
@@ -523,13 +542,13 @@ export function RelationshipPanel({
                   style={{
                     fontSize: '0.75rem',
                     fontWeight: doc.id === currentDocumentId ? 700 : 500,
-                    color: '#0F172A',
+                    color: 'var(--ink)',
                     flex: 1,
                   }}
                 >
                   {doc.title}
                 </span>
-                <span style={{ fontSize: '0.65rem', color: '#D97706' }}>未参照</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--caution)' }}>未参照</span>
               </div>
             ))}
           </div>

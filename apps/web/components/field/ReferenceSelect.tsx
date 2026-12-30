@@ -15,6 +15,8 @@ interface ReferenceSelectProps {
   onNavigateToReference?: (documentId: string, sectionId?: string, fieldId?: string) => void;
   resolvedLabel?: string;
   compact?: boolean;
+  id?: string;
+  ariaLabel?: string;
 }
 
 const baseWrapperStyle: CSSProperties = {
@@ -23,14 +25,14 @@ const baseWrapperStyle: CSSProperties = {
 };
 
 function getInputStyle(hasError: boolean, hasWarning: boolean, isInvalid: boolean): CSSProperties {
-  let border = '1px solid #E2E8F0';
-  let bg = '#FFFFFF';
+  let border = '1px solid var(--line)';
+  let bg = 'var(--surface)';
   if (isInvalid || hasError) {
-    border = '1.5px solid #EF4444';
-    bg = '#FFFBFB';
+    border = '1.5px solid var(--stop)';
+    bg = 'var(--stop-soft)';
   } else if (hasWarning) {
-    border = '1.5px solid #F59E0B';
-    bg = '#FFFEF5';
+    border = '1.5px solid var(--caution)';
+    bg = 'var(--caution-soft)';
   }
   return {
     width: '100%',
@@ -38,7 +40,7 @@ function getInputStyle(hasError: boolean, hasWarning: boolean, isInvalid: boolea
     borderRadius: '6px',
     padding: '8px 30px 8px 10px',
     fontSize: '0.875rem',
-    color: '#0F172A',
+    color: 'var(--ink)',
     backgroundColor: bg,
     boxSizing: 'border-box',
     outline: 'none',
@@ -52,8 +54,8 @@ const dropdownStyle: CSSProperties = {
   right: 0,
   maxHeight: '220px',
   overflowY: 'auto',
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  backgroundColor: 'var(--surface)',
+  border: '1px solid var(--line)',
   borderRadius: '6px',
   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
   zIndex: 50,
@@ -76,7 +78,7 @@ const clearBtnStyle: CSSProperties = {
   transform: 'translateY(-50%)',
   background: 'none',
   border: 'none',
-  color: '#94A3B8',
+  color: 'var(--ink-3)',
   cursor: 'pointer',
   fontSize: '1rem',
   padding: '0 2px',
@@ -87,7 +89,7 @@ const navBtnStyle: CSSProperties = {
   marginTop: '4px',
   border: 'none',
   background: 'none',
-  color: '#2563EB',
+  color: 'var(--accent)',
   fontSize: '0.7rem',
   cursor: 'pointer',
   padding: 0,
@@ -95,10 +97,10 @@ const navBtnStyle: CSSProperties = {
 
 const invalidBadgeStyle: CSSProperties = {
   display: 'inline-block',
-  fontSize: '0.68rem',
-  color: '#EF4444',
-  backgroundColor: '#FEF2F2',
-  border: '1px solid #FECACA',
+  fontSize: '0.72rem',
+  color: 'var(--stop)',
+  backgroundColor: 'var(--stop-soft)',
+  border: '1px solid var(--stop-line)',
   borderRadius: '4px',
   padding: '1px 6px',
   marginTop: '4px',
@@ -115,6 +117,8 @@ export function ReferenceSelect({
   onNavigateToReference,
   resolvedLabel,
   compact = false,
+  id,
+  ariaLabel,
 }: ReferenceSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -217,6 +221,8 @@ export function ReferenceSelect({
       <div style={{ position: 'relative' }}>
         <input
           ref={inputRef}
+          id={id}
+          aria-label={ariaLabel}
           type="text"
           style={inputStyle}
           placeholder={current ? selectedLabel : '検索して選択...'}
@@ -251,7 +257,7 @@ export function ReferenceSelect({
       {open && (
         <div style={dropdownStyle} ref={listRef}>
           {filtered.length === 0 && (
-            <div style={{ padding: '10px 12px', fontSize: '0.82rem', color: '#94A3B8' }}>
+            <div style={{ padding: '10px 12px', fontSize: '0.82rem', color: 'var(--ink-3)' }}>
               {candidates.length === 0 ? '候補がありません' : '一致する候補がありません'}
             </div>
           )}
@@ -264,9 +270,9 @@ export function ReferenceSelect({
                 style={{
                   ...optionBaseStyle,
                   backgroundColor: isHighlighted
-                    ? '#EFF6FF'
+                    ? 'var(--accent-soft)'
                     : isSelected
-                      ? '#F8FAFC'
+                      ? 'var(--surface-2)'
                       : 'transparent',
                   fontWeight: isSelected ? 600 : 400,
                 }}
@@ -277,7 +283,9 @@ export function ReferenceSelect({
                 }}
               >
                 {isSelected && (
-                  <span style={{ color: '#2563EB', fontSize: '0.75rem', flexShrink: 0 }}>●</span>
+                  <span style={{ color: 'var(--accent)', fontSize: '0.75rem', flexShrink: 0 }}>
+                    ●
+                  </span>
                 )}
                 <span
                   style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}

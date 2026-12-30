@@ -51,9 +51,18 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
         await conn.run_sync(Base.metadata.drop_all)
 
 
+async def sign_in(client: AsyncClient, email: str) -> None:
+    """Register a user and send their token with every later request."""
+    credentials = {"email": email, "password": "correct-horse-1"}
+    response = await client.post("/api/v1/auth/register", json={**credentials, "name": "Test"})
+    assert response.status_code == 201, response.text
+    response = await client.post("/api/v1/auth/login", json=credentials)
+    client.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+
+
 @pytest.fixture(scope="function")
-async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
-    """Create an async test client with database override."""
+async def anonymous_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+    """Create an async test client that has not signed in."""
     app.dependency_overrides[get_db] = override_get_db
 
     async with test_engine.begin() as conn:
@@ -67,3 +76,10 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
         await conn.run_sync(Base.metadata.drop_all)
 
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="function")
+async def client(anonymous_client: AsyncClient) -> AsyncClient:
+    """An async test client signed in as an ordinary user."""
+    await sign_in(anonymous_client, "owner@example.com")
+    return anonymous_client

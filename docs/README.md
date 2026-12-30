@@ -8,7 +8,7 @@ SpecForge の設計思想と実装方針を明文化するドキュメント群�
 - `product/quality-principles.md`
   - 設計書品質をどのように定義し、運用で担保するか
 - `product/user-guide.md`
-  - 現行実装に基づく利用ガイド（Phase2）
+  - 使い方。試運転と路線図の見方
 - `product/phase2-completion.md`
   - Phase2 完了条件（Must / Should / Phase3）
 - `architecture/repository-structure.md`

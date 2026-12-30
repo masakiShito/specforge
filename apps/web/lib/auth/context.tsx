@@ -86,7 +86,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
     } catch (error) {
       const message =
-        error instanceof api.AuthApiError ? error.message : 'Login failed. Please try again.';
+        error instanceof api.AuthApiError
+          ? error.message
+          : 'ログインできませんでした。サーバーにつながらない可能性があります';
       setState((prev) => ({
         ...prev,
         isLoading: false,
@@ -121,7 +123,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const message =
         error instanceof api.AuthApiError
           ? error.message
-          : 'Registration failed. Please try again.';
+          : '登録できませんでした。サーバーにつながらない可能性があります';
       setState((prev) => ({
         ...prev,
         isLoading: false,

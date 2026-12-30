@@ -58,7 +58,7 @@ export function exportDocumentToJson(
  * Generate filename for project export
  */
 export function generateProjectFilename(project: Project): string {
-  const sanitizedTitle = project.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const sanitizedTitle = project.title.replace(/[^\p{L}\p{N}_-]/gu, '_');
   const timestamp = new Date().toISOString().slice(0, 10);
   return `${sanitizedTitle}_${timestamp}.json`;
 }
@@ -67,7 +67,7 @@ export function generateProjectFilename(project: Project): string {
  * Generate filename for document export
  */
 export function generateDocumentFilename(document: Document): string {
-  const sanitizedTitle = document.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const sanitizedTitle = document.title.replace(/[^\p{L}\p{N}_-]/gu, '_');
   const timestamp = new Date().toISOString().slice(0, 10);
   return `${sanitizedTitle}_${timestamp}.json`;
 }

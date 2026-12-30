@@ -14,7 +14,7 @@ const containerStyle: CSSProperties = {
 export function GuidePanel({ content }: GuidePanelProps) {
   if (!content) {
     return (
-      <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.8rem' }}>
+      <p style={{ margin: 0, color: 'var(--ink-3)', fontSize: '0.8rem' }}>
         ガイドコンテンツがありません
       </p>
     );

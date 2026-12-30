@@ -17,7 +17,9 @@ export { apiSpecPreset } from './presets/api-spec';
 export { erSpecPreset } from './presets/er-spec';
 export { businessRulePreset } from './presets/business-rule';
 
-export { sampleScreenSpecProject } from './samples/sample-screen-spec';
+export { documentPresets, instantiateDocument, fieldStorageKey } from './utils/instantiate';
+export { createSampleProject } from './samples/sample-order-project';
+export type { SampleProject } from './samples/sample-order-project';
 
 export {
   isProject,

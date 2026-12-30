@@ -328,7 +328,23 @@ describe('useProjectSync', () => {
               kind: 'screen-spec',
               version: '1.0.0',
               required: true,
-              sections: [],
+              sections: [
+                {
+                  id: 'sec-1',
+                  key: 'overview',
+                  title: 'Overview',
+                  required: true,
+                  fields: [
+                    {
+                      id: 'field-1',
+                      key: 'purpose',
+                      label: 'Purpose',
+                      required: true,
+                      valueType: 'text',
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },
@@ -341,7 +357,23 @@ describe('useProjectSync', () => {
               kind: 'screen-spec',
               version: '1.0.0',
               required: true,
-              sections: [],
+              sections: [
+                {
+                  id: 'sec-1',
+                  key: 'overview',
+                  title: 'Overview',
+                  required: true,
+                  fields: [
+                    {
+                      id: 'field-1',
+                      key: 'purpose',
+                      label: 'Purpose',
+                      required: true,
+                      valueType: 'text',
+                    },
+                  ],
+                },
+              ],
             },
             fieldValues: {},
           },
@@ -373,7 +405,7 @@ describe('useProjectSync', () => {
       // Assert - only one API call after debounce
       expect(mockApiUpdateDocument).toHaveBeenCalledTimes(1);
       expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
-        content: { 'field-1': 'Value 3' },
+        content: { 'overview/purpose': 'Value 3' },
       });
     });
 
@@ -495,9 +527,46 @@ describe('useProjectSync', () => {
       expect(mockApiUpdateDocument).toHaveBeenCalledTimes(1);
       expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
         content: {
-          'field-1': 'Latest 1',
-          'field-2': 'Latest 2',
+          'overview/purpose': 'Latest 1',
+          'overview/notes': 'Latest 2',
         },
+      });
+
+      // A failed save keeps the edit and tries again.
+      mockApiUpdateDocument.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      act(() => {
+        result.current.handleFieldValueChangeWithSync('doc-1', 'field-1', 'Offline');
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(result.current.error).toContain('保存できませんでした');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000);
+      });
+      expect(mockApiUpdateDocument).toHaveBeenCalledTimes(3);
+      expect(mockApiUpdateDocument).toHaveBeenLastCalledWith('doc-1', {
+        content: { 'overview/purpose': 'Offline', 'overview/notes': 'Latest 2' },
+      });
+    });
+
+    it('should save pending edits when leaving the page', async () => {
+      const apiProject = createMockApiProject({ documents: [createMockApiDocument()] });
+      const { apiProjectToFullState: convert } =
+        await vi.importActual<typeof import('../lib/api')>('../lib/api');
+      mockGetProject.mockResolvedValue(apiProject);
+      mockApiProjectToFullState.mockReturnValue(convert(apiProject));
+      mockApiUpdateDocument.mockResolvedValue(createMockApiDocument());
+
+      const { result, unmount } = renderHook(() => useProjectSync({ projectId: 'proj-1' }));
+      await vi.waitFor(() => expect(result.current.isLoading).toBe(false));
+      act(() => {
+        result.current.handleFieldValueChangeWithSync('doc-1', 'doc-1/overview/purpose', 'Kept');
+      });
+      unmount();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
+        content: expect.objectContaining({ 'overview/purpose': 'Kept' }),
       });
     });
   });

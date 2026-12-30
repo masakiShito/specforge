@@ -27,18 +27,6 @@ describe('ErrorBanner', () => {
       expect(screen.getByText(errorMessage)).toBeInTheDocument();
     });
 
-    it('should have error styling with red background', () => {
-      // Arrange
-      const onDismiss = vi.fn();
-
-      // Act
-      render(<ErrorBanner message="Error" onDismiss={onDismiss} />);
-
-      // Assert
-      const banner = screen.getByText('Error').parentElement;
-      expect(banner).toHaveStyle({ backgroundColor: '#FEE2E2' });
-    });
-
     it('should render dismiss button with aria-label', () => {
       // Arrange
       const onDismiss = vi.fn();

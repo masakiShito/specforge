@@ -25,7 +25,7 @@ export {
   createDocument,
   updateDocument,
   deleteDocument,
-  reorderDocument,
+  setDocumentOrder,
 } from './projects';
 
 // Types
@@ -37,7 +37,6 @@ export type {
   ProjectUpdateRequest,
   DocumentCreateRequest,
   DocumentUpdateRequest,
-  DocumentReorderRequest,
 } from './projects';
 
 // Converters

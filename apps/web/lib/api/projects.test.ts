@@ -8,7 +8,7 @@ import {
   createDocument,
   updateDocument,
   deleteDocument,
-  reorderDocument,
+  setDocumentOrder,
 } from './projects';
 import type { ApiProject, ApiProjectListItem, ApiDocument } from './projects';
 
@@ -17,16 +17,14 @@ vi.mock('./client', () => ({
   apiGet: vi.fn(),
   apiPost: vi.fn(),
   apiPut: vi.fn(),
-  apiPatch: vi.fn(),
   apiDelete: vi.fn(),
 }));
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from './client';
+import { apiGet, apiPost, apiPut, apiDelete } from './client';
 
 const mockApiGet = vi.mocked(apiGet);
 const mockApiPost = vi.mocked(apiPost);
 const mockApiPut = vi.mocked(apiPut);
-const mockApiPatch = vi.mocked(apiPatch);
 const mockApiDelete = vi.mocked(apiDelete);
 
 describe('Project API functions', () => {
@@ -237,34 +235,13 @@ describe('Document API functions', () => {
     });
   });
 
-  describe('reorderDocument', () => {
-    it('should call apiPatch with project ID, document ID, and new order', async () => {
-      // Arrange
-      const projectId = 'project-1';
-      const documentId = 'doc-1';
-      const newOrder = 2;
-      const mockReorderedDoc: ApiDocument = {
-        id: documentId,
-        project_id: projectId,
-        title: 'Doc 1',
-        key: 'doc-1',
-        kind: 'screen-spec',
-        version: '1.0.0',
-        order: newOrder,
-        content: {},
-        description: null,
-      };
-      mockApiPatch.mockResolvedValue(mockReorderedDoc);
+  describe('setDocumentOrder', () => {
+    it('should send every document id in order', async () => {
+      await setDocumentOrder('project-1', ['doc-2', 'doc-1']);
 
-      // Act
-      const result = await reorderDocument(projectId, documentId, newOrder);
-
-      // Assert
-      expect(mockApiPatch).toHaveBeenCalledWith(
-        `/api/v1/projects/${projectId}/documents/${documentId}/reorder`,
-        { new_order: newOrder }
-      );
-      expect(result).toEqual(mockReorderedDoc);
+      expect(mockApiPut).toHaveBeenCalledWith('/api/v1/projects/project-1/document-order', {
+        document_ids: ['doc-2', 'doc-1'],
+      });
     });
   });
 });

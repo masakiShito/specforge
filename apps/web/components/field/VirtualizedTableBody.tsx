@@ -31,7 +31,7 @@ interface VirtualizedTableBodyProps {
 
 const tdStyle: CSSProperties = {
   padding: '4px 6px',
-  borderBottom: '1px solid #F1F5F9',
+  borderBottom: '1px solid var(--bg)',
   verticalAlign: 'top',
 };
 
@@ -65,7 +65,12 @@ const MemoizedRow = memo(function TableRow({
   isEmpty: boolean;
 }) {
   return (
-    <tr style={{ backgroundColor: isEmpty ? '#FFFBEB' : undefined, height: DEFAULT_ROW_HEIGHT }}>
+    <tr
+      style={{
+        backgroundColor: isEmpty ? 'var(--caution-soft)' : undefined,
+        height: DEFAULT_ROW_HEIGHT,
+      }}
+    >
       {columns.map((col) => {
         const cellKey = `${fieldId}:row${rowIndex}:${col.key}`;
         const hasError = cellErrors?.has(cellKey) ?? false;
@@ -84,11 +89,11 @@ const MemoizedRow = memo(function TableRow({
           type="button"
           style={{
             background: 'none',
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--line)',
             borderRadius: '4px',
             padding: '4px 8px',
             fontSize: '0.7rem',
-            color: '#94A3B8',
+            color: 'var(--ink-3)',
             cursor: 'pointer',
           }}
           onClick={() => onDeleteRow(rowIndex)}
