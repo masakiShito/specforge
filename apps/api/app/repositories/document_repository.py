@@ -32,6 +32,17 @@ class DocumentRepository:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
+    async def lock(self, document_id: str) -> Document | None:
+        """Read the latest state of a document and keep others from changing it meanwhile."""
+        query = (
+            select(Document)
+            .where(Document.id == document_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        result = await self.session.execute(query)
+        return result.scalar_one_or_none()
+
     async def get_by_project(
         self, project_id: str, skip: int = 0, limit: int = 100
     ) -> Sequence[Document]:

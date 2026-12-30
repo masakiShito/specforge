@@ -24,6 +24,7 @@ export {
   deleteProject,
   createDocument,
   updateDocument,
+  updateDocumentContent,
   deleteDocument,
   setDocumentOrder,
 } from './projects';
@@ -38,6 +39,10 @@ export type {
   DocumentCreateRequest,
   DocumentUpdateRequest,
 } from './projects';
+
+// API keys
+export { listApiKeys, createApiKey, deleteApiKey } from './api-keys';
+export type { ApiKey, CreatedApiKey } from './api-keys';
 
 // Converters
 export {

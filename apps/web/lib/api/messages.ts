@@ -9,6 +9,14 @@ const MESSAGES: [RegExp, string][] = [
     'プロジェクトが見つかりません。削除されたか、閲覧できない可能性があります',
   ],
   [/^Document .* not found/, '設計書が見つかりません。すでに削除された可能性があります'],
+  [/^API key not found/, '接続キーが見つかりません。すでに取り消された可能性があります'],
+  [/^Invalid API key/, '接続キーが正しくないか、取り消されています'],
+  [/^This API key is read-only/, 'この接続キーは読むだけです。書き込みには別のキーが必要です'],
+  [/^API keys cannot delete/, '接続キーでは削除できません'],
+  [
+    /^The document has changed/,
+    '設計書がほかの人に変更されています。読み直してからやり直してください',
+  ],
   [
     /^The document list has changed/,
     '設計書の一覧が変わっています。再読み込みしてからやり直してください',

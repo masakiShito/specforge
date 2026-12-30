@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '../../lib/auth';
 
 export function UserMenu() {
@@ -127,6 +128,19 @@ export function UserMenu() {
             </p>
           </div>
           <div style={{ padding: '4px' }}>
+            <Link
+              href="/connect"
+              onClick={() => setIsOpen(false)}
+              style={{
+                display: 'block',
+                padding: '8px 12px',
+                fontSize: '0.875rem',
+                color: 'var(--ink)',
+                textDecoration: 'none',
+              }}
+            >
+              AIツールとつなぐ
+            </Link>
             <button
               onClick={handleLogout}
               disabled={isLoading}

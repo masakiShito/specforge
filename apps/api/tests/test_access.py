@@ -31,6 +31,7 @@ def requests_for(project_id: str, document_id: str):
         ("PUT", f"{project}/document-order", {"document_ids": [document_id]}),
         ("PATCH", f"{project}/documents/{document_id}/reorder", {"new_order": 0}),
         ("POST", f"{project}/validate", None),
+        ("PATCH", f"{document}/content", {"values": {}}),
         ("GET", document, None),
         ("PUT", document, {"title": "X"}),
         ("DELETE", document, None),
