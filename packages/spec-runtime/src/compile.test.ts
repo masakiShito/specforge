@@ -199,12 +199,13 @@ describe('test cases', () => {
         screen: '=1+1',
         operation: 'a,b',
         situation: 'x"y',
+        preparation: '',
         dataCheck: '',
         expected: '',
         state: '確定',
         note: '',
       },
     ]);
-    expect(csv.split('\r\n')[1]).toBe(`1,'=1+1,"a,b","x""y",,,確定,`);
+    expect(csv.split('\r\n')[1]).toBe(`1,'=1+1,"a,b","x""y",,,,確定,`);
   });
 });

@@ -1,0 +1,210 @@
+.cases {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 12px 4px 20px;
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.summary strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary strong[data-any='true'] {
+  color: var(--go);
+}
+
+.summary p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 5fr) auto;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 20px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.list h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.list h3 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+}
+
+.list h3 button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actor {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+
+/* The same line as on the route map, with a screen at each station. */
+.rail {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rail li {
+  position: relative;
+  padding: 26px 4px 0;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rail li + li::before {
+  position: absolute;
+  top: 7px;
+  right: calc(50% + 7px);
+  left: calc(-50% + 7px);
+  height: 4px;
+  background: var(--go);
+  content: '';
+}
+
+.rail li + li[data-part='stop']::before {
+  right: calc(50% + 14px);
+}
+
+.rail li + li[data-part='ahead']::before {
+  top: 8px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 9px);
+}
+
+.rail [data-part='stop'] + [data-part='ahead']::before {
+  left: calc(-50% + 14px);
+}
+
+.rail i {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--go);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.rail [data-part='stop'] {
+  color: var(--stop);
+}
+
+.rail [data-part='stop'] i {
+  border: 0;
+  border-radius: 2px;
+  background: var(--stop);
+  transform: rotate(45deg);
+}
+
+.rail [data-part='ahead'] i {
+  top: 4px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--line-strong);
+}
+
+.verdict {
+  margin: 0;
+  color: var(--go);
+  font-size: 0.875rem;
+}
+
+.verdict[data-status='blocked'] {
+  color: var(--stop);
+}
+
+.verdict[data-status='waived'] {
+  color: var(--ink-2);
+}
+
+.verdict p {
+  margin: 0;
+}
+
+.verdict .rest {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.empty {
+  max-width: 560px;
+  padding: 72px 24px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.empty p {
+  margin: 0 0 24px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 960px) {
+  .list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rail,
+  .verdict {
+    grid-column: 1 / -1;
+  }
+
+  .list > li > :last-child {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

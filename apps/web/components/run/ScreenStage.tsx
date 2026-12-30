@@ -20,10 +20,11 @@ interface ScreenStageProps {
   /** Fields whose current value breaks a rule. Empty when the ending was picked by hand. */
   brokenFields: Set<string>;
   isDouble: boolean;
-  onChange: (fieldKey: string, value: string) => void;
-  onEvent: (event: ScreenEvent) => void;
-  onClear: () => void;
-  onFillSamples: () => void;
+  /** Absent when the screen is only shown, not operated. */
+  onChange?: (fieldKey: string, value: string) => void;
+  onEvent?: (event: ScreenEvent) => void;
+  onClear?: () => void;
+  onFillSamples?: () => void;
 }
 
 export function isFieldVisible(field: ScreenField, values: Record<string, string>): boolean {
@@ -71,7 +72,7 @@ export function ScreenStage({
     <div className={styles.stage}>
       <div className={styles.title}>
         <h3>{screen.title}</h3>
-        {hasInputs && (
+        {hasInputs && onClear && (
           <div>
             <button type="button" className="link" onClick={onFillSamples}>
               入力例を入れる
@@ -126,7 +127,7 @@ export function ScreenStage({
                   value={values[field.key] ?? ''}
                   isInvalid={error !== undefined}
                   onChange={(value) => {
-                    onChange(field.key, value);
+                    onChange?.(field.key, value);
                   }}
                 />
                 {error && (
@@ -148,7 +149,7 @@ export function ScreenStage({
               type="button"
               className={event.trigger === 'onSubmit' ? 'btn btn-primary' : 'btn'}
               data-double={isDouble && event.trigger === 'onSubmit'}
-              onClick={() => onEvent(event)}
+              onClick={() => onEvent?.(event)}
             >
               {event.name}
             </button>

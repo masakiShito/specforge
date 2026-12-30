@@ -126,7 +126,11 @@ export function useLocalProject(): { store: ProjectStore | undefined; reset: () 
         }),
       renameProject: async (title) =>
         update((current) => ({ ...current, project: { ...current.project, title } })),
-      importDocuments: async (states) => append(adoptDocuments(states, () => newDocumentId())),
+      importDocuments: async (states) => {
+        const adopted = adoptDocuments(states, () => newDocumentId());
+        append(adopted);
+        return adopted.map((state) => state.document.id);
+      },
       reorderDocuments: async (documentIds) =>
         update((current) => ({
           ...current,

@@ -12,6 +12,7 @@ import {
   type LocatedRow,
 } from './read';
 import { parseRules } from './rules';
+import { compileUseCases } from './use-cases';
 import type {
   Constraint,
   Fix,
@@ -138,9 +139,19 @@ export function compileSpec(documents: RuntimeDocument[]): SpecModel {
 
   const count = (status: SpecPath['status']) =>
     paths.filter((path) => path.status === status).length;
+  const entities = catalog.entities.map((entity) => ({
+    title: entity.title,
+    physicalName: entity.physicalName,
+    columns: entity.attributes.map(({ row }) => {
+      const key = text(row, 'physicalName') || text(row, 'attributeName');
+      return { key, label: text(row, 'attributeName') || key };
+    }),
+  }));
   return {
     screens,
     paths,
+    entities,
+    useCases: compileUseCases(documents, screens, entities),
     holes: [...holes.values()],
     coverage: {
       total: paths.length,

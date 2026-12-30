@@ -33,6 +33,11 @@ export function fieldText(document: RuntimeDocument, key: string): string {
   return typeof field?.value === 'string' ? field.value.trim() : '';
 }
 
+export function fieldReference(document: RuntimeDocument, key: string): string | undefined {
+  const field = document.fields.find((item) => `${item.sectionKey}/${item.fieldKey}` === key);
+  return referenceId({ value: field?.value }, 'value');
+}
+
 export function fieldFlag(document: RuntimeDocument, key: string): boolean {
   return (
     document.fields.find((item) => `${item.sectionKey}/${item.fieldKey}` === key)?.value === true

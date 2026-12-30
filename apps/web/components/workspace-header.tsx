@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import { EditableTitle } from './common/EditableTitle';
 import styles from './workspace.module.css';
 
-export type View = 'edit' | 'run' | 'map' | 'health';
+export type View = 'edit' | 'cases' | 'run' | 'map' | 'health';
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'edit', label: '設計書' },
+  { id: 'cases', label: 'ユースケース' },
   { id: 'run', label: '試運転' },
   { id: 'map', label: '路線図' },
   { id: 'health', label: '点検' },

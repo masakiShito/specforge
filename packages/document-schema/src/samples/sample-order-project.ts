@@ -415,6 +415,68 @@ const seeds: Seed[] = [
       ],
     },
   },
+  {
+    id: 'sample-use-case-order',
+    kind: 'use-case',
+    key: 'order-from-cart',
+    title: 'カートに入れた本を注文する',
+    values: {
+      'actor/role': '会員',
+      'actor/login': 'yes',
+      // The cart screen has no specification, which only a use case brings to light.
+      'start/screenName': 'カート画面',
+      'start/precondition': 'カートに本が1冊以上ある',
+      'success/conditions': [
+        { kind: 'screen', screen: documentRef(COMPLETE) },
+        { kind: 'field', screen: documentRef(COMPLETE), fieldKey: 'orderId' },
+        {
+          kind: 'data',
+          entityName: 'orders',
+          operation: 'INSERT',
+          column: 'status',
+          value: 'confirmed',
+        },
+      ],
+      'failures/failures': [
+        { situation: '在庫不足', screenName: 'カート画面' },
+        { situation: '決済に失敗', screen: documentRef(CONFIRM) },
+      ],
+    },
+  },
+  {
+    id: 'sample-use-case-cancel',
+    kind: 'use-case',
+    key: 'cancel-order',
+    title: '確定した注文を取り消す',
+    values: {
+      'actor/role': '会員',
+      'actor/login': 'yes',
+      'start/screen': documentRef(COMPLETE),
+      'start/precondition': '注文がまだ発送されていない',
+      'success/conditions': [
+        {
+          kind: 'data',
+          entityName: 'orders',
+          operation: 'UPDATE',
+          column: 'status',
+          value: '取消',
+        },
+      ],
+      'failures/failures': [{ situation: 'もう発送されていた', screen: documentRef(COMPLETE) }],
+    },
+  },
+  {
+    id: 'sample-use-case-payment',
+    kind: 'use-case',
+    key: 'choose-payment',
+    title: '支払い方法を選んで注文する',
+    values: {
+      'actor/role': '会員',
+      'actor/login': 'yes',
+      'start/screen': documentRef(CONFIRM),
+      'success/conditions': [{ kind: 'screen', screen: documentRef(COMPLETE) }],
+    },
+  },
 ];
 
 /** Create a fresh copy of the sample project. */

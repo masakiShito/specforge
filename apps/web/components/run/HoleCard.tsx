@@ -17,7 +17,7 @@ interface HoleCardProps {
 /** The run has stopped. Ask the question, and take the answer on the spot. */
 export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: HoleCardProps) {
   const id = useId();
-  const [mode, setMode] = useState<string>(hole.fixes[0]?.id ?? 'none');
+  const [mode, setMode] = useState<string>(hole.fixes[0]?.id ?? 'waive');
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       hole.fixes.flatMap((fix) =>
@@ -103,7 +103,7 @@ export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: Ho
             <button type="submit" className="btn btn-primary" disabled={!isAnswered(fix, answers)}>
               書き込んで先へ進む
             </button>
-            <span>「{fix.documentTitle}」に書き込みます</span>
+            <span>{fix.effect ?? `「${fix.documentTitle}」に書き込みます`}</span>
           </div>
         </form>
       )}
@@ -131,7 +131,7 @@ export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: Ho
             <button type="submit" className="btn btn-primary" disabled={!reason.trim()}>
               理由を残して先へ進む
             </button>
-            <span>画面仕様書の「決定記録」に残ります</span>
+            <span>設計書の「決定記録」に残ります</span>
           </div>
         </form>
       )}

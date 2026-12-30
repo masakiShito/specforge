@@ -16,6 +16,7 @@ export { screenSpecPreset } from './presets/screen-spec';
 export { apiSpecPreset } from './presets/api-spec';
 export { erSpecPreset } from './presets/er-spec';
 export { businessRulePreset } from './presets/business-rule';
+export { useCasePreset } from './presets/use-case';
 
 export { documentPresets, instantiateDocument, fieldStorageKey } from './utils/instantiate';
 export { createSampleProject } from './samples/sample-order-project';

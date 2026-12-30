@@ -1,9 +1,32 @@
-import type { Fix, Hole, Row } from './types';
+import type { Fix, Hole, NewDocument, Row } from './types';
+
+const documentReference = (documentId: string) => ({
+  refId: documentId,
+  kind: 'document',
+  documentId,
+});
 
 /** Write an answer into the rows of the table the fix points at. */
-export function applyFix(rows: Row[], fix: Fix, answers: Record<string, string>): Row[] {
-  const { write } = fix;
-  if (write.op === 'append-row') return [...rows, { ...write.row, ...trimmed(answers) }];
+export function applyFix(
+  rows: Row[],
+  fix: Fix,
+  answers: Record<string, string>,
+  createdDocumentId?: string
+): Row[] {
+  const { write, creates } = fix;
+  if (!write) return rows;
+  if (write.op === 'append-row') {
+    const row: Row = { ...write.row };
+    for (const input of fix.inputs) {
+      const value = (answers[input.key] ?? '').trim();
+      if (creates?.inputs.some((item) => item.input === input.key)) continue;
+      row[input.key] = input.type === 'reference' ? documentReference(value) : value;
+    }
+    if (creates?.linkColumn && createdDocumentId) {
+      row[creates.linkColumn] = documentReference(createdDocumentId);
+    }
+    return [...rows, row];
+  }
 
   const answer = (answers['value'] ?? '').trim();
   return rows.map((row, index) => {
@@ -19,9 +42,7 @@ export function applyFix(rows: Row[], fix: Fix, answers: Record<string, string>)
     const isReference = fix.inputs[0]?.type === 'reference';
     return {
       ...row,
-      [write.columnKey]: isReference
-        ? { refId: answer, kind: 'document', documentId: answer }
-        : answer,
+      [write.columnKey]: isReference ? documentReference(answer) : answer,
     };
   });
 }
@@ -39,6 +60,20 @@ export function waiveHole(decisions: Row[], hole: Hole, reason: string): Row[] {
   ];
 }
 
-function trimmed(answers: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(answers).map(([key, value]) => [key, value.trim()]));
+/** The document an answer adds: its kind, title and values keyed by "sectionKey/fieldKey". */
+export function documentFromFix(
+  creates: NewDocument,
+  answers: Record<string, string>
+): Pick<NewDocument, 'kind' | 'title' | 'values'> {
+  const given = (key: string) => (answers[key] ?? '').trim();
+  return {
+    kind: creates.kind,
+    title: creates.title.replace(/\{(\w+)\}/g, (_, key: string) => given(key)),
+    values: {
+      ...creates.values,
+      ...Object.fromEntries(
+        creates.inputs.flatMap(({ input, field }) => (field ? [[field, given(input)]] : []))
+      ),
+    },
+  };
 }

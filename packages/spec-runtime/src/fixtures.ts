@@ -1,12 +1,20 @@
-import { createSampleProject } from '@specforge/document-schema';
+import {
+  createSampleProject,
+  instantiateDocument,
+  type Document,
+} from '@specforge/document-schema';
 
-import { applyFix } from './apply-fix';
+import { applyFix, documentFromFix } from './apply-fix';
 import type { Fix, Row, RuntimeDocument } from './types';
 
 /** The bundled sample, in the shape the runtime reads. For tests. */
 export function sampleDocuments(): RuntimeDocument[] {
   const { project, values } = createSampleProject();
-  return project.documents.map((document) => ({
+  return project.documents.map((document) => flatten(document, values[document.id] ?? {}));
+}
+
+function flatten(document: Document, values: Record<string, unknown>): RuntimeDocument {
+  return {
     id: document.id,
     kind: document.kind,
     title: document.title,
@@ -16,8 +24,22 @@ export function sampleDocuments(): RuntimeDocument[] {
         sectionKey: section.key,
         fieldId: field.id,
         fieldKey: field.key,
-        value: values[document.id]?.[field.id],
+        value: values[field.id],
       }))
+    ),
+  };
+}
+
+/** Set one value, addressed as "documentId/sectionKey/fieldKey". */
+export function setValue(
+  documents: RuntimeDocument[],
+  fieldId: string,
+  value: unknown
+): RuntimeDocument[] {
+  return documents.map((document) => ({
+    ...document,
+    fields: document.fields.map((field) =>
+      field.fieldId === fieldId ? { ...field, value } : field
     ),
   }));
 }
@@ -40,5 +62,14 @@ export function answer(
   fix: Fix,
   answers: Record<string, string>
 ): RuntimeDocument[] {
-  return editRows(documents, fix.fieldId, (rows) => applyFix(rows, fix, answers));
+  if (!fix.creates) {
+    return editRows(documents, fix.fieldId, (rows) => applyFix(rows, fix, answers));
+  }
+  const { kind, title, values } = documentFromFix(fix.creates, answers);
+  const id = `created-${documents.length}`;
+  const created = flatten(
+    { ...instantiateDocument(kind, id), title },
+    Object.fromEntries(Object.entries(values).map(([key, value]) => [`${id}/${key}`, value]))
+  );
+  return editRows([...documents, created], fix.fieldId, (rows) => applyFix(rows, fix, answers, id));
 }

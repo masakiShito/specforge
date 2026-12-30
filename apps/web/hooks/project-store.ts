@@ -12,6 +12,7 @@ export interface ProjectStore {
   deleteDocument: (documentId: string) => Promise<void>;
   renameDocument: (documentId: string, title: string) => Promise<void>;
   renameProject: (title: string) => Promise<void>;
-  importDocuments: (states: DocumentEditorState[]) => Promise<void>;
+  /** Adds the documents under new ids, which it returns. Empty when they could not be saved. */
+  importDocuments: (states: DocumentEditorState[]) => Promise<string[]>;
   reorderDocuments: (documentIds: string[]) => Promise<void>;
 }

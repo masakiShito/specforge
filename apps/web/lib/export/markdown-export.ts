@@ -53,6 +53,7 @@ function getDocumentKindLabel(kind: string): string {
     'api-spec': 'API設計書',
     'er-spec': 'ER設計書',
     'business-rule': '業務ルール',
+    'use-case': 'ユースケース',
   };
   return labels[kind] ?? kind;
 }
