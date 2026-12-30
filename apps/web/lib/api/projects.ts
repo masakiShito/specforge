@@ -3,7 +3,7 @@
  * Functions for managing projects and documents via the backend API
  */
 
-import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import { apiGet, apiPatch, apiPost, apiPut, apiDelete } from './client';
 
 // =============================================================================
 // API Response Types (matching backend Pydantic models)
@@ -18,6 +18,8 @@ export interface ApiDocument {
   version: string;
   order: number;
   content: Record<string, unknown>;
+  /** Changes whenever the content does. */
+  revision: string;
   description: string | null;
 }
 
@@ -130,6 +132,16 @@ export async function updateDocument(
   data: DocumentUpdateRequest
 ): Promise<ApiDocument> {
   return apiPut<ApiDocument>(`/api/v1/documents/${documentId}`, data);
+}
+
+/**
+ * Change some values of a document and keep the rest
+ */
+export async function updateDocumentContent(
+  documentId: string,
+  values: Record<string, unknown>
+): Promise<ApiDocument> {
+  return apiPatch<ApiDocument>(`/api/v1/documents/${documentId}/content`, { values });
 }
 
 /**

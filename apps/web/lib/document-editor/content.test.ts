@@ -9,6 +9,7 @@ const load = (content: Record<string, unknown>, kind: DocumentKind = 'screen-spe
   apiDocumentToEditorState({
     id: 'doc-1',
     project_id: 'p',
+    revision: 'r1',
     title: 'T',
     key: 't',
     kind,

@@ -9,6 +9,7 @@ vi.mock('../lib/api', () => ({
   updateProject: vi.fn(),
   createDocument: vi.fn(),
   updateDocument: vi.fn(),
+  updateDocumentContent: vi.fn(),
   deleteDocument: vi.fn(),
   apiProjectToFullState: vi.fn(),
   ApiError: class ApiError extends Error {
@@ -26,7 +27,7 @@ import {
   getProject,
   updateProject,
   createDocument as apiCreateDocument,
-  updateDocument as apiUpdateDocument,
+  updateDocumentContent as apiUpdateDocumentContent,
   deleteDocument as apiDeleteDocument,
   apiProjectToFullState,
   ApiError,
@@ -35,7 +36,7 @@ import {
 const mockGetProject = vi.mocked(getProject);
 const mockUpdateProject = vi.mocked(updateProject);
 const _mockApiCreateDocument = vi.mocked(apiCreateDocument);
-const mockApiUpdateDocument = vi.mocked(apiUpdateDocument);
+const mockUpdateContent = vi.mocked(apiUpdateDocumentContent);
 const mockApiDeleteDocument = vi.mocked(apiDeleteDocument);
 const mockApiProjectToFullState = vi.mocked(apiProjectToFullState);
 
@@ -52,6 +53,7 @@ const createMockApiProject = (overrides: Partial<ApiProject> = {}): ApiProject =
 const createMockApiDocument = (overrides: Partial<ApiDocument> = {}): ApiDocument => ({
   id: 'doc-1',
   project_id: 'proj-1',
+  revision: 'r1',
   title: 'Test Doc',
   key: 'test-doc',
   kind: 'screen-spec',
@@ -379,7 +381,7 @@ describe('useProjectSync', () => {
           },
         },
       });
-      mockApiUpdateDocument.mockResolvedValue(createMockApiDocument());
+      mockUpdateContent.mockResolvedValue(createMockApiDocument());
 
       const { result } = renderHook(() => useProjectSync({ projectId: 'proj-1' }));
 
@@ -395,7 +397,7 @@ describe('useProjectSync', () => {
       });
 
       // Assert - no API call yet (debounced)
-      expect(mockApiUpdateDocument).not.toHaveBeenCalled();
+      expect(mockUpdateContent).not.toHaveBeenCalled();
 
       // Act - advance timer past debounce delay
       await act(async () => {
@@ -403,10 +405,8 @@ describe('useProjectSync', () => {
       });
 
       // Assert - only one API call after debounce
-      expect(mockApiUpdateDocument).toHaveBeenCalledTimes(1);
-      expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
-        content: { 'overview/purpose': 'Value 3' },
-      });
+      expect(mockUpdateContent).toHaveBeenCalledTimes(1);
+      expect(mockUpdateContent).toHaveBeenCalledWith('doc-1', { 'overview/purpose': 'Value 3' });
     });
 
     it('should flush the latest document state after multiple debounced field updates', async () => {
@@ -497,7 +497,7 @@ describe('useProjectSync', () => {
           },
         },
       });
-      mockApiUpdateDocument.mockResolvedValue(createMockApiDocument());
+      mockUpdateContent.mockResolvedValue(createMockApiDocument());
 
       const { result } = renderHook(() => useProjectSync({ projectId: 'proj-1' }));
 
@@ -522,18 +522,15 @@ describe('useProjectSync', () => {
         vi.advanceTimersByTime(2000);
       });
 
-      // Assert - flushed content includes the latest full state, not the state
-      // captured when the debounced callback was created.
-      expect(mockApiUpdateDocument).toHaveBeenCalledTimes(1);
-      expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
-        content: {
-          'overview/purpose': 'Latest 1',
-          'overview/notes': 'Latest 2',
-        },
+      // Assert - every field changed since the last save is sent, with its latest value.
+      expect(mockUpdateContent).toHaveBeenCalledTimes(1);
+      expect(mockUpdateContent).toHaveBeenCalledWith('doc-1', {
+        'overview/purpose': 'Latest 1',
+        'overview/notes': 'Latest 2',
       });
 
       // A failed save keeps the edit and tries again.
-      mockApiUpdateDocument.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      mockUpdateContent.mockRejectedValueOnce(new TypeError('Failed to fetch'));
       act(() => {
         result.current.handleFieldValueChangeWithSync('doc-1', 'field-1', 'Offline');
       });
@@ -544,9 +541,9 @@ describe('useProjectSync', () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(10000);
       });
-      expect(mockApiUpdateDocument).toHaveBeenCalledTimes(3);
-      expect(mockApiUpdateDocument).toHaveBeenLastCalledWith('doc-1', {
-        content: { 'overview/purpose': 'Offline', 'overview/notes': 'Latest 2' },
+      expect(mockUpdateContent).toHaveBeenCalledTimes(3);
+      expect(mockUpdateContent).toHaveBeenLastCalledWith('doc-1', {
+        'overview/purpose': 'Offline',
       });
     });
 
@@ -556,7 +553,7 @@ describe('useProjectSync', () => {
         await vi.importActual<typeof import('../lib/api')>('../lib/api');
       mockGetProject.mockResolvedValue(apiProject);
       mockApiProjectToFullState.mockReturnValue(convert(apiProject));
-      mockApiUpdateDocument.mockResolvedValue(createMockApiDocument());
+      mockUpdateContent.mockResolvedValue(createMockApiDocument());
 
       const { result, unmount } = renderHook(() => useProjectSync({ projectId: 'proj-1' }));
       await vi.waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -565,9 +562,50 @@ describe('useProjectSync', () => {
       });
       unmount();
       await vi.advanceTimersByTimeAsync(0);
-      expect(mockApiUpdateDocument).toHaveBeenCalledWith('doc-1', {
-        content: expect.objectContaining({ 'overview/purpose': 'Kept' }),
+      expect(mockUpdateContent).toHaveBeenCalledWith(
+        'doc-1',
+        expect.objectContaining({ 'overview/purpose': 'Kept' })
+      );
+    });
+  });
+
+  describe('returning to the window', () => {
+    const open = async () => {
+      const { apiProjectToFullState: convert } =
+        await vi.importActual<typeof import('../lib/api')>('../lib/api');
+      mockApiProjectToFullState.mockImplementation(convert);
+      const withPurpose = (purpose: string) =>
+        createMockApiProject({
+          documents: [createMockApiDocument({ content: { 'overview/purpose': purpose } })],
+        });
+      mockGetProject.mockResolvedValue(withPurpose('before'));
+      const { result } = renderHook(() => useProjectSync({ projectId: 'proj-1' }));
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      mockGetProject.mockResolvedValue(withPurpose('changed by a tool'));
+      return {
+        result,
+        purpose: () => result.current.documentStates['doc-1'].fieldValues['doc-1/overview/purpose'],
+      };
+    };
+
+    it('shows what tools changed meanwhile', async () => {
+      const { purpose } = await open();
+      act(() => void window.dispatchEvent(new Event('focus')));
+      await waitFor(() => expect(purpose()).toBe('changed by a tool'));
+    });
+
+    it('never replaces an edit that is not saved yet', async () => {
+      const { result, purpose } = await open();
+      // One edit begins before the reload, the other while it is running.
+      act(() => {
+        window.dispatchEvent(new Event('focus'));
+        result.current.handleFieldValueChangeWithSync('doc-1', 'doc-1/overview/purpose', 'mine');
       });
+      await act(async () => {});
+      expect(purpose()).toBe('mine');
+      act(() => void window.dispatchEvent(new Event('focus')));
+      await act(async () => {});
+      expect(purpose()).toBe('mine');
     });
   });
 

@@ -1,5 +1,7 @@
 """SpecForge API - Schema-driven design document editor backend."""
 
+import hashlib
+import json
 import os
 from contextlib import asynccontextmanager
 from typing import Any
@@ -14,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .db import get_db, init_db, close_db
 from .models import Document, Project, User
 from .repositories import ProjectRepository, DocumentRepository
-from .auth.dependencies import get_current_active_user
+from .auth.api_keys import get_project_user, router as api_key_router
 from .auth.routes import router as auth_router
 
 
@@ -97,6 +99,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(auth_router)
+app.include_router(api_key_router)
 
 
 # ---------------------------------------------------------------------------
@@ -145,6 +148,14 @@ class DocumentUpdate(BaseModel):
     description: str | None = Field(None, description="Document description")
 
 
+class DocumentContentUpdate(BaseModel):
+    """Request model for changing some values of a document and keeping the rest."""
+    values: dict[str, Any] = Field(..., description="New values, keyed like the content")
+    base_revision: str | None = Field(
+        None, description="Refuse the change unless the content is still at this revision"
+    )
+
+
 class DocumentResponse(BaseModel):
     """Response model for a document."""
     id: str = Field(..., description="Document identifier")
@@ -155,6 +166,7 @@ class DocumentResponse(BaseModel):
     version: str = Field(..., description="Document version")
     order: int = Field(..., description="Order within project")
     content: dict[str, Any] = Field(..., description="Document content")
+    revision: str = Field(..., description="Changes whenever the content does")
     description: str | None = Field(None, description="Document description")
 
     class Config:
@@ -235,6 +247,12 @@ class ErrorResponse(BaseModel):
 # Helper Functions
 # ---------------------------------------------------------------------------
 
+def content_revision(content: dict[str, Any]) -> str:
+    """Identify a state of the content, so that a writer can tell if it has changed."""
+    canonical = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()[:16]
+
+
 def project_to_response(project: Project) -> ProjectResponse:
     """Convert a Project model to ProjectResponse."""
     return ProjectResponse(
@@ -243,17 +261,7 @@ def project_to_response(project: Project) -> ProjectResponse:
         key=project.key,
         description=project.description,
         documents=[
-            DocumentResponse(
-                id=doc.id,
-                project_id=doc.project_id,
-                title=doc.title,
-                key=doc.key,
-                kind=doc.kind,
-                version=doc.version,
-                order=doc.order,
-                content=doc.content,
-                description=doc.description,
-            )
+            document_to_response(doc)
             for doc in sorted(project.documents, key=lambda d: (d.order, d.created_at))
         ],
     )
@@ -281,6 +289,7 @@ def document_to_response(document: Document) -> DocumentResponse:
         version=document.version,
         order=document.order,
         content=document.content,
+        revision=content_revision(document.content),
         description=document.description,
     )
 
@@ -310,7 +319,7 @@ def is_uuid(value: str) -> bool:
 
 async def get_accessible_project(
     project_id: str,
-    user: User = Depends(get_current_active_user),
+    user: User = Depends(get_project_user),
     db: AsyncSession = Depends(get_db),
 ) -> Project:
     """Load the project in the path. Someone else's project looks like a missing one."""
@@ -325,7 +334,7 @@ async def get_accessible_project(
 
 async def get_accessible_document(
     document_id: str,
-    user: User = Depends(get_current_active_user),
+    user: User = Depends(get_project_user),
     db: AsyncSession = Depends(get_db),
 ) -> Document:
     """Load the document in the path, if its project is accessible."""
@@ -364,7 +373,7 @@ def health_check() -> HealthResponse:
 async def list_projects(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    user: User = Depends(get_current_active_user),
+    user: User = Depends(get_project_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[ProjectListItem]:
     """List the projects the user can open."""
@@ -376,7 +385,7 @@ async def list_projects(
 @app.post("/api/v1/projects", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
 async def create_project(
     project_data: ProjectCreate,
-    user: User = Depends(get_current_active_user),
+    user: User = Depends(get_project_user),
     db: AsyncSession = Depends(get_db),
 ) -> ProjectResponse:
     """Create a new project."""
@@ -509,6 +518,34 @@ async def update_document(
 
     document = await doc_repo.update(document)
     return document_to_response(document)
+
+
+@app.patch("/api/v1/documents/{document_id}/content", response_model=DocumentResponse)
+async def update_document_content(
+    changes: DocumentContentUpdate,
+    document: Document = Depends(get_accessible_document),
+    db: AsyncSession = Depends(get_db),
+) -> DocumentResponse:
+    """
+    Change some values of a document.
+
+    A person and a tool can work on one document at the same time. Sending only
+    what changed keeps either from writing old values over the other's work.
+    """
+    doc_repo = DocumentRepository(db)
+    locked = await doc_repo.lock(document.id)
+    if locked is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document '{document.id}' not found",
+        )
+    if changes.base_revision not in (None, content_revision(locked.content)):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The document has changed. Read it again and retry",
+        )
+    locked.content = {**locked.content, **changes.values}
+    return document_to_response(await doc_repo.update(locked))
 
 
 @app.delete("/api/v1/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

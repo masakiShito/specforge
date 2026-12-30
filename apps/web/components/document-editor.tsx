@@ -17,6 +17,7 @@ import {
 import type { ProjectStore } from '../hooks/project-store';
 import { createDocumentState, type FieldValue } from '../lib/document-editor/create-document-state';
 import { createFilledDocument, creatableKinds } from '../lib/document-editor/create-document';
+import { collectValidationItems } from '../lib/validation/collect-validation-items';
 import { validateDocument } from '../lib/document-editor/validate-document';
 import { toRuntimeDocuments } from '../lib/runtime/to-runtime';
 import { fromDraft, newDraft, toDraft, type UseCaseDraft } from '../lib/use-case/draft';
@@ -24,7 +25,6 @@ import {
   validateDesignQuality,
   validateProjectQuality,
 } from '../lib/validation/validate-design-quality';
-import type { ValidationItem } from '../types/validation';
 import { enrichValidation, convertDesignIssues } from '../utils/enrichValidation';
 
 import { SectionForm } from './section-form';
@@ -117,15 +117,16 @@ export function DocumentEditor({ store, headerEnd }: DocumentEditorProps) {
     [project, documentStates]
   );
 
-  // Open a document as soon as it has been added, unless a run added it
+  // Open a document that was added by hand. Runs and other people's tools add some too.
   const { documents: designDocuments } = designProject;
   const documentCount = useRef(designDocuments.length);
-  const opensAdded = useRef(true);
+  const opensAdded = useRef(false);
   useEffect(() => {
     const latest = designDocuments.at(-1);
     if (latest && designDocuments.length > documentCount.current && opensAdded.current) {
       setSelectedDocumentId(latest.id);
       setView('edit');
+      opensAdded.current = false;
     }
     documentCount.current = designDocuments.length;
   }, [designDocuments]);
@@ -169,35 +170,10 @@ export function DocumentEditor({ store, headerEnd }: DocumentEditorProps) {
   }, [validation.warnings, designQuality.issues, currentDocument]);
 
   // All-document validation items for the panel (enables cross-document navigation)
-  const allValidationItems = useMemo(() => {
-    const items: ValidationItem[] = [];
-
-    for (const doc of designProject.documents) {
-      const state = documentStates[doc.id];
-      if (!state) continue;
-
-      // Basic required-field validation
-      const docValidation = validateDocument(state);
-      const nonTableWarnings = docValidation.warnings.filter(
-        (w) => !w.id.includes(':table-empty') && !w.id.includes(':row')
-      );
-      const basicItems = enrichValidation(nonTableWarnings).map((item) => ({
-        ...item,
-        documentId: doc.id,
-        documentTitle: doc.title,
-      }));
-      items.push(...basicItems);
-    }
-
-    // Project-level design quality issues (already cover all documents)
-    const designItems = convertDesignIssues(projectQuality.issues).map((item) => ({
-      ...item,
-      documentTitle: documentById[item.documentId ?? '']?.title ?? '',
-    }));
-    items.push(...designItems);
-
-    return items;
-  }, [designProject.documents, documentStates, projectQuality.issues, documentById]);
+  const allValidationItems = useMemo(
+    () => collectValidationItems(designProject, documentStates, projectQuality.issues),
+    [designProject, documentStates, projectQuality.issues]
+  );
 
   const errorFieldIds = useMemo(() => {
     const ids = new Set<string>();

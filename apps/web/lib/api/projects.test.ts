@@ -62,6 +62,7 @@ describe('Project API functions', () => {
           {
             id: 'doc-1',
             project_id: 'project-1',
+            revision: 'r1',
             title: 'Doc 1',
             key: 'doc-1',
             kind: 'screen-spec',
@@ -172,6 +173,7 @@ describe('Document API functions', () => {
       const mockCreatedDoc: ApiDocument = {
         id: 'doc-new',
         project_id: projectId,
+        revision: 'r1',
         title: 'New Doc',
         key: 'new-doc',
         kind: 'screen-spec',
@@ -202,6 +204,7 @@ describe('Document API functions', () => {
       const mockUpdatedDoc: ApiDocument = {
         id: documentId,
         project_id: 'project-1',
+        revision: 'r1',
         title: 'Updated Doc',
         key: 'doc-1',
         kind: 'screen-spec',

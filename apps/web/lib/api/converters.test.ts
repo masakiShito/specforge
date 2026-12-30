@@ -13,6 +13,7 @@ describe('apiDocumentToDocument', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-123',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Login Screen',
       key: 'login-screen',
       kind: 'screen-spec',
@@ -41,6 +42,7 @@ describe('apiDocumentToDocument', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Test',
       key: 'test',
       kind: 'screen-spec',
@@ -65,6 +67,7 @@ describe('apiDocumentToDocument', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Test API',
       key: 'test-api',
       kind: 'api-spec',
@@ -87,6 +90,7 @@ describe('apiDocumentToDocument', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Test',
       key: 'test',
       kind: 'unknown-kind',
@@ -107,6 +111,7 @@ describe('apiDocumentToEditorState', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Test Screen',
       key: 'test-screen',
       kind: 'screen-spec',
@@ -136,6 +141,7 @@ describe('apiDocumentToEditorState', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Empty Doc',
       key: 'empty',
       kind: 'screen-spec',
@@ -157,6 +163,7 @@ describe('apiDocumentToEditorState', () => {
     const apiDoc: ApiDocument = {
       id: 'doc-1',
       project_id: 'proj-1',
+      revision: 'r1',
       title: 'Null Content Doc',
       key: 'null-content',
       kind: 'screen-spec',
@@ -186,6 +193,7 @@ describe('apiProjectToProject', () => {
         {
           id: 'doc-1',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'Screen 1',
           key: 'screen-1',
           kind: 'screen-spec',
@@ -220,6 +228,7 @@ describe('apiProjectToProject', () => {
         {
           id: 'doc-2',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'Second',
           key: 's2',
           kind: 'screen-spec',
@@ -231,6 +240,7 @@ describe('apiProjectToProject', () => {
         {
           id: 'doc-0',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'First',
           key: 's0',
           kind: 'screen-spec',
@@ -242,6 +252,7 @@ describe('apiProjectToProject', () => {
         {
           id: 'doc-1',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'Middle',
           key: 's1',
           kind: 'screen-spec',
@@ -292,6 +303,7 @@ describe('apiProjectToFullState', () => {
         {
           id: 'doc-1',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'Doc 1',
           key: 'doc-1',
           kind: 'screen-spec',
@@ -303,6 +315,7 @@ describe('apiProjectToFullState', () => {
         {
           id: 'doc-2',
           project_id: 'proj-1',
+          revision: 'r1',
           title: 'Doc 2',
           key: 'doc-2',
           kind: 'api-spec',

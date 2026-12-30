@@ -144,6 +144,20 @@ export function stateToContent({
   return content;
 }
 
+/** The stored form of only the given fields. */
+export function changedContent(state: DocumentEditorState, fieldIds: Set<string>): Content {
+  return Object.fromEntries(
+    state.document.sections.flatMap((section) =>
+      section.fields
+        .filter((field) => fieldIds.has(field.id))
+        .map((field) => [
+          fieldStorageKey(section.key, field.key),
+          state.fieldValues[field.id] ?? null,
+        ])
+    )
+  );
+}
+
 /** Stored entries that belong to no known field. Kept as they are when saving. */
 export function unknownContent(document: Document, content: Content): Content {
   const known = new Set(
