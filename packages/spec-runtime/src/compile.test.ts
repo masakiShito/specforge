@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { waiveHole } from './apply-fix';
 import { compileSpec } from './compile';
 import { answer, editRows, sampleDocuments } from './fixtures';
+import { openQuestions } from './questions';
 import { testCasesToCsv, toTestCases } from './test-cases';
 import type { RuntimeDocument, SpecModel } from './types';
 
@@ -180,13 +181,37 @@ describe('closing holes', () => {
   });
 });
 
+describe('a question shared by a whole screen', () => {
+  const setAside = (holeId: string) =>
+    compileSpec(
+      editRows(sampleDocuments(), 'sample-order-confirm/decisions/decisions', () => [
+        { question: '通信', reason: '共通部品', holeId },
+      ])
+    );
+
+  it('is asked once, and set aside once', () => {
+    const { holes } = compileSpec(sampleDocuments());
+    const lost = holes.filter(({ hole }) => hole.id.includes('|network|'));
+    expect(lost.map(({ paths }) => paths.length)).toEqual([2]);
+    const model = setAside(lost[0]!.hole.id);
+    expect(pathOf(model, SUBMIT, 'network').status).toBe('waived');
+    expect(pathOf(model, '初期表示', 'network').status).toBe('waived');
+  });
+
+  it('keeps a decision recorded for one event only', () => {
+    const model = setAside(`${SUBMIT}|network|message`);
+    expect(pathOf(model, SUBMIT, 'network').status).toBe('waived');
+    expect(pathOf(model, '初期表示', 'network').status).toBe('blocked');
+  });
+});
+
 describe('test cases', () => {
   it('turns each path into a row and lists open questions as undecided', () => {
     const cases = toTestCases(compileSpec(sampleDocuments()));
-    const stock = cases.find((item) => item.situation.startsWith('409'))!;
+    const stock = cases.find((item) => item.situation.includes('409'))!;
     expect(stock.state).toBe('確定');
     expect(stock.expected).toContain('在庫が足りない');
-    expect(cases.find((item) => item.situation.startsWith('402'))).toMatchObject({
+    expect(cases.find((item) => item.situation.includes('402'))).toMatchObject({
       state: '未確定',
       note: expect.stringContaining('未決'),
     });
@@ -207,5 +232,54 @@ describe('test cases', () => {
       },
     ]);
     expect(csv.split('\r\n')[1]).toBe(`1,'=1+1,"a,b","x""y",,,,確定,`);
+  });
+});
+
+describe('answers to pick from', () => {
+  const inputOf = (event: string, outcome: string, id: string) =>
+    pathOf(compileSpec(sampleDocuments()), event, outcome).holes.find((hole) => hole.id === id)!
+      .fixes[0]!.inputs[0]!;
+
+  it('lists what the documents already name, a matching name first', () => {
+    const { suggestions } = inputOf(
+      SUBMIT,
+      'success',
+      'sample-order-api|column|orders.total_amount'
+    );
+    expect(suggestions?.[0]).toMatchObject({
+      value: 'カート取得APIの応答 totalAmount',
+      group: '名前が近いもの',
+    });
+    expect(new Set(suggestions?.map((item) => item.value)).size).toBe(suggestions?.length);
+  });
+
+  it('does not take a shared "ID" for a similar name', () => {
+    const { suggestions } = inputOf(SUBMIT, 'success', 'sample-order-api|param|addressId');
+    expect(suggestions?.map((item) => item.group)).not.toContain('名前が近いもの');
+    expect(suggestions?.map((item) => item.value)).toContain('画面の入力「配送メモ」');
+  });
+
+  it('does not call an API "first" when a button calls it later', () => {
+    const { suggestions } = inputOf('初期表示', 'success', 'field|deliveryDate');
+    const groupOf = (value: string) => suggestions?.find((item) => item.value === value)?.group;
+    expect(groupOf('カート取得APIの応答 cartId')).toBe('先に呼ぶAPIの応答');
+    expect(groupOf('注文確定APIの応答 orderId')).toBe('ほかのAPIの応答');
+  });
+
+  it('offers the wording of the API for its own error', () => {
+    const { suggestions } = inputOf(SUBMIT, '402', `${SUBMIT}|402|message`);
+    expect(suggestions?.map((item) => item.value)).toEqual(['決済に失敗しました']);
+  });
+});
+
+describe('openQuestions', () => {
+  it('joins operations and use cases, and puts the question holding up most first', () => {
+    const model = compileSpec(sampleDocuments());
+    const questions = openQuestions(model);
+    const weights = questions.map(({ paths, plays }) => paths.length + plays.length);
+    expect(weights).toEqual([...weights].sort((a, b) => b - a));
+    expect(questions.length).toBeGreaterThan(model.holes.length);
+    const keys = questions.map(({ ownerId, hole }) => `${ownerId}|${hole.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

@@ -65,8 +65,8 @@ function getCellInputStyle(hasError: boolean, hasWarning?: boolean): CSSProperti
   let border = '1px solid var(--line)';
   let bg = 'var(--surface)';
   if (hasError) {
-    border = '1.5px solid var(--stop)';
-    bg = 'var(--stop-soft)';
+    border = '1.5px solid var(--issue)';
+    bg = 'var(--issue-soft)';
   } else if (hasWarning) {
     border = '1.5px solid var(--caution)';
     bg = 'var(--caution-soft)';
@@ -95,7 +95,7 @@ function ColumnHeader({ column }: { column: Field }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '3px', whiteSpace: 'nowrap' }}>
         <span>{column.label}</span>
         {column.required && (
-          <span style={{ color: 'var(--stop)', fontSize: '0.7rem', fontWeight: 600 }}>*</span>
+          <span style={{ color: 'var(--ink-3)', fontSize: '0.7rem', fontWeight: 400 }}>必須</span>
         )}
       </div>
       {desc && (
@@ -182,10 +182,10 @@ export function TableFieldEditor({
   return (
     <div
       style={{
-        border: hasError ? '1.5px solid var(--stop)' : '1px solid var(--line)',
+        border: hasError ? '1.5px solid var(--issue)' : '1px solid var(--line)',
         borderRadius: '6px',
         overflow: 'hidden',
-        backgroundColor: hasError ? 'var(--stop-soft)' : 'var(--surface)',
+        backgroundColor: hasError ? 'var(--issue-soft)' : 'var(--surface)',
       }}
     >
       {/* Row count indicator for large tables */}

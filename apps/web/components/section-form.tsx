@@ -82,31 +82,19 @@ export function SectionForm({
               >
                 {field.label}
                 {field.required && (
-                  <>
-                    <span
-                      style={{
-                        color: 'var(--stop)',
-                        fontSize: '0.875rem',
-                        lineHeight: 1,
-                      }}
-                      aria-hidden="true"
-                    >
-                      *
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 600,
-                        color: 'var(--stop)',
-                        border: '1px solid var(--stop-line)',
-                        borderRadius: '4px',
-                        padding: '0 4px',
-                        lineHeight: '1.6',
-                      }}
-                    >
-                      必須
-                    </span>
-                  </>
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      color: 'var(--ink-3)',
+                      border: '1px solid var(--line-strong)',
+                      borderRadius: '4px',
+                      padding: '0 4px',
+                      lineHeight: '1.6',
+                    }}
+                  >
+                    必須
+                  </span>
                 )}
               </label>
               <FieldDescription description={field.description} />
@@ -129,7 +117,7 @@ export function SectionForm({
                   style={{
                     marginTop: '4px',
                     fontSize: '0.72rem',
-                    color: 'var(--stop)',
+                    color: 'var(--issue)',
                     fontWeight: 500,
                   }}
                 >

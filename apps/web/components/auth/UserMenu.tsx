@@ -138,12 +138,12 @@ export function UserMenu() {
                 borderRadius: '4px',
                 cursor: isLoading ? 'not-allowed' : 'pointer',
                 fontSize: '0.875rem',
-                color: 'var(--stop)',
+                color: 'var(--issue)',
                 textAlign: 'left',
                 transition: 'background-color 0.15s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--stop-soft)';
+                e.currentTarget.style.backgroundColor = 'var(--issue-soft)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';

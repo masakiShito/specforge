@@ -9,7 +9,7 @@ import {
   type ValueFlow,
 } from '@specforge/spec-runtime';
 
-import { describeOrigin } from './labels';
+import { describeOrigin, readableValues } from './labels';
 import styles from './ScreenStage.module.css';
 
 interface ScreenStageProps {
@@ -63,6 +63,7 @@ export function ScreenStage({
       .flatMap((step): ValueFlow[] => (step.station === 'result' ? (step.flows ?? []) : []))
       .map((flow) => [flow.key, flow.origin])
   );
+  const readable = readableValues(screen, values);
   const buttons = screen.events.filter((event) => /^(onClick|onSubmit)$/.test(event.trigger));
   const hasInputs = screen.fields.some((field) => field.editable);
 
@@ -107,9 +108,9 @@ export function ScreenStage({
                 <div key={field.key} className={styles.output}>
                   <span>{field.name}</span>
                   {origin ? (
-                    <span className={styles.known}>{describeOrigin(origin, values)}</span>
+                    <span className={styles.known}>{describeOrigin(origin, readable)}</span>
                   ) : (
-                    <span className={styles.unknown}>出どころが決まっていません</span>
+                    <span className={styles.unknown}>まだ決まっていません</span>
                   )}
                 </div>
               );
@@ -199,8 +200,8 @@ function Control({
       <select {...shared}>
         <option value="">選択してください</option>
         {field.options.map((option) => (
-          <option key={option} value={option}>
-            {option}
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>

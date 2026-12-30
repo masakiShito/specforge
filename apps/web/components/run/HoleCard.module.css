@@ -63,9 +63,14 @@
   gap: 12px;
 }
 
-.form label {
+.form label,
+.field {
   display: grid;
   gap: 4px;
+  min-width: 0;
+}
+
+.form label {
   font-size: 0.825rem;
   font-weight: 600;
 }

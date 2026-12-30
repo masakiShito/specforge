@@ -56,6 +56,16 @@ export interface FixInput {
   options?: { value: string; label: string }[];
   /** Pre-filled answer. */
   initial?: string;
+  /** Answers to pick from for a text input. Writing something else stays possible. */
+  suggestions?: Suggestion[];
+}
+
+export interface Suggestion {
+  /** What gets written into the document. */
+  value: string;
+  label: string;
+  detail?: string;
+  group: string;
 }
 
 /** How an answer given during a run is written back into a document. */
@@ -184,7 +194,8 @@ export interface ScreenField {
   required: boolean;
   editable: boolean;
   visibleCondition: string;
-  options: string[];
+  /** Choices as stored and as shown: "credit=クレジットカード". */
+  options: { value: string; label: string }[];
   note: string;
   source: SourceRef;
 }

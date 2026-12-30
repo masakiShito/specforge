@@ -26,12 +26,12 @@ interface FieldRendererProps {
 function getInputStyle(hasError: boolean): CSSProperties {
   return {
     width: '100%',
-    border: hasError ? '1.5px solid var(--stop)' : '1px solid var(--line)',
+    border: hasError ? '1.5px solid var(--issue)' : '1px solid var(--line)',
     borderRadius: '6px',
     padding: '8px 10px',
     fontSize: '0.875rem',
     color: 'var(--ink)',
-    backgroundColor: hasError ? 'var(--stop-soft)' : 'var(--surface)',
+    backgroundColor: hasError ? 'var(--issue-soft)' : 'var(--surface)',
     boxSizing: 'border-box',
     outline: 'none',
   };
@@ -182,12 +182,12 @@ export const FieldRenderer = forwardRef(function FieldRenderer(
   return (
     <div
       style={{
-        border: '1px dashed var(--stop-line)',
+        border: '1px dashed var(--issue-line)',
         borderRadius: '6px',
         padding: '10px 12px',
-        color: 'var(--stop)',
+        color: 'var(--issue)',
         fontSize: '0.8rem',
-        backgroundColor: 'var(--stop-soft)',
+        backgroundColor: 'var(--issue-soft)',
       }}
     >
       不明なフィールド型です

@@ -60,6 +60,20 @@
   content: '';
 }
 
+.views [data-starts-group] {
+  margin-left: 9px;
+}
+
+.views [data-starts-group]::before {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: -7px;
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+  content: '';
+}
+
 .views button:hover {
   color: var(--ink);
 }
@@ -76,7 +90,7 @@
   min-width: 20px;
   padding: 0 6px;
   border-radius: 10px;
-  background: var(--stop);
+  background: var(--ink-2);
   color: var(--surface);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
@@ -195,7 +209,7 @@
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1279px) {
   .header {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 8px 12px 0;

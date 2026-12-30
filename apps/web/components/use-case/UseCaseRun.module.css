@@ -82,7 +82,7 @@
 }
 
 .goal [data-status='blocked'] span {
-  color: var(--stop);
+  color: var(--ink-2);
 }
 
 .goal [data-status='waiting'] i {

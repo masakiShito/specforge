@@ -24,8 +24,8 @@ const STATUS_MAP: Record<SectionStatus, Omit<SectionStatusInfo, 'status'>> = {
   },
   'needs-fix': {
     statusLabel: '要修正',
-    color: 'var(--stop)',
-    backgroundColor: 'var(--stop-soft)',
+    color: 'var(--issue)',
+    backgroundColor: 'var(--issue-soft)',
   },
   complete: {
     statusLabel: '完了',

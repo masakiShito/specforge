@@ -13,7 +13,6 @@ export default function DemoPage() {
   return (
     <DocumentEditor
       store={store}
-      initialView="map"
       headerEnd={
         <>
           <button

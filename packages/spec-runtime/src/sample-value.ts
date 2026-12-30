@@ -60,7 +60,7 @@ export function sampleFromPattern(pattern: string): string | undefined {
 export function sampleValue(field: ScreenField, rules: ParsedRule[]): string {
   const candidates: string[] = [];
   if (field.inputType === 'checkbox') return 'true';
-  if (field.options.length > 0) return field.options[0]!;
+  if (field.options.length > 0) return field.options[0]!.value;
   if (field.inputType === 'date') return '2030-01-15';
 
   for (const rule of rules) {

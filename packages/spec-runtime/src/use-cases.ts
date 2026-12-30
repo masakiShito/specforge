@@ -365,7 +365,7 @@ class Play {
       kind: 'login-required',
       station: 'api',
       question: `ログインしていない${this.context.actor}は、「${path.eventName}」でどうなりますか？`,
-      why: 'このAPIは認証が必要ですが、ユースケースではログインしていないことになっています。',
+      why: 'このAPIはログインが必要ですが、ユースケースではログインしていないことになっています。',
       source: useCaseSource(this.context, 'actor/login'),
       fixes: [],
     });
@@ -544,7 +544,7 @@ function playFailure(
       station: 'api',
       question: `「${situation}」とき、APIは何を返しますか？`,
       why: api
-        ? `${api.title}のエラーレスポンスに、当てはまるものがありません。`
+        ? `${api.title}のエラーに、当てはまるものがありません。`
         : 'ゴールまでの道に、APIを呼ぶ操作がありません。',
       source: api
         ? fieldSource(api, 'error-responses/error-responses')
@@ -558,7 +558,7 @@ function playFailure(
               documentTitle: api.title,
               fieldId: fieldSource(api, 'error-responses/error-responses').fieldId,
               inputs: [
-                { key: 'errorCode', label: 'コード', type: 'text', placeholder: '例: 409' },
+                { key: 'errorCode', label: 'エラーコード', type: 'text', placeholder: '例: 409' },
                 { key: 'condition', label: '発生条件', type: 'text', initial: situation },
               ],
               write: { op: 'append-row', row: {} },
@@ -603,7 +603,7 @@ function pathFor(event: ScreenEvent, situation: string): SpecPath | undefined {
   return event.paths.find(({ outcome }) => {
     if (outcome.kind === 'success') return false;
     if (outcome.key === wanted) return true;
-    const label = normalizeName(outcome.label.replace(/^\d+\s*/, ''));
+    const label = normalizeName(outcome.label.replace(`（${outcome.key}）`, ''));
     return label !== '' && (label.includes(wanted) || wanted.includes(label));
   });
 }

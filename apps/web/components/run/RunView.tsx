@@ -13,7 +13,7 @@ import {
 } from '@specforge/spec-runtime';
 
 import { HoleCard } from './HoleCard';
-import { STATION_LABELS, STATUS_LABELS } from './labels';
+import { readableValues, STATION_LABELS, STATUS_LABELS } from './labels';
 import { isOpen, usePlayback } from './playback';
 import { sampleValues } from './sample-values';
 import { isFieldVisible, ScreenStage } from './ScreenStage';
@@ -71,6 +71,8 @@ export function RunView({
     () => (screen ? (inputs[screen.id] ?? sampleValues(screen)) : {}),
     [inputs, screen]
   );
+
+  const readable = useMemo(() => (screen ? readableValues(screen, values) : {}), [screen, values]);
 
   const { shown, isRunning, stopIndex, restart } = usePlayback(path?.steps ?? []);
 
@@ -229,7 +231,7 @@ export function RunView({
                   }}
                 />
               ) : (
-                <StepDetail step={step} values={values} onOpenSource={onOpenSource} />
+                <StepDetail step={step} values={readable} onOpenSource={onOpenSource} />
               )}
             </li>
           ))}

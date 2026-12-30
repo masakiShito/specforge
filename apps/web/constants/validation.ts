@@ -64,9 +64,9 @@ export const QUALITY_STATUS_COLORS = {
     border: 'var(--caution-line)',
   },
   'needs-improvement': {
-    color: 'var(--stop)',
-    bg: 'var(--stop-soft)',
-    border: 'var(--stop-line)',
+    color: 'var(--issue)',
+    bg: 'var(--issue-soft)',
+    border: 'var(--issue-line)',
   },
 } as const;
 
@@ -100,9 +100,9 @@ export type SeverityLevel = keyof typeof SEVERITY_LEVELS;
 export const REFERENCE_TYPE_CONFIG = {
   'broken-ref': {
     label: '参照切れ',
-    color: 'var(--stop)',
-    bg: 'var(--stop-soft)',
-    border: 'var(--stop-line)',
+    color: 'var(--issue)',
+    bg: 'var(--issue-soft)',
+    border: 'var(--issue-line)',
   },
   'orphan-api': {
     label: '未参照',

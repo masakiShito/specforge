@@ -11,6 +11,7 @@ import type {
 } from '@specforge/spec-runtime';
 
 import { HoleCard } from '../run/HoleCard';
+import { readableValues } from '../run/labels';
 import { isOpen, usePlayback } from '../run/playback';
 import runStyles from '../run/RunView.module.css';
 import { sampleValues } from '../run/sample-values';
@@ -63,6 +64,7 @@ export function UseCaseRun({
   const place = shown.at(-1)?.place ?? useCase.start;
   const screen = screens.find((item) => item.id === place.id);
   const values = useMemo(() => (screen ? sampleValues(screen) : {}), [screen]);
+  const readable = useMemo(() => (screen ? readableValues(screen, values) : {}), [screen, values]);
   const played = shown.slice(shown.findLastIndex((step) => step.place.id !== place.id) + 1);
 
   const goalStop = useCase.success.steps.findIndex(isOpen);
@@ -193,7 +195,7 @@ export function UseCaseRun({
                       }}
                     />
                   ) : (
-                    <StepDetail step={step} values={values} onOpenSource={onOpenSource} />
+                    <StepDetail step={step} values={readable} onOpenSource={onOpenSource} />
                   )}
                 </li>
               ))}

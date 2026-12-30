@@ -19,8 +19,10 @@
   --go-soft: #e0f3ec;
   --go-line: #9dd3c0;
   --stop: #c2341a;
-  --stop-soft: #fdece7;
-  --stop-line: #f0b3a4;
+  /* Something to put right: a missing entry, a failed save. Red stays with stops. */
+  --issue: #9a4a00;
+  --issue-soft: #fdefdf;
+  --issue-line: #ecc394;
   --caution: #845b00;
   --caution-soft: #fbf2dc;
   --caution-line: #e5cd8f;
@@ -56,8 +58,9 @@
     --go-soft: #15372f;
     --go-line: #2b6654;
     --stop: #ff8a6f;
-    --stop-soft: #40211b;
-    --stop-line: #7d3d30;
+    --issue: #f0a35e;
+    --issue-soft: #3b2715;
+    --issue-line: #7b5430;
     --caution: #e0b65a;
     --caution-soft: #372c14;
     --caution-line: #6b5727;
@@ -183,7 +186,7 @@ button:disabled {
 }
 
 .input[aria-invalid='true'] {
-  border-color: var(--stop);
+  border-color: var(--issue);
 }
 
 .link {
@@ -207,11 +210,11 @@ button:disabled {
 }
 
 .btn-danger {
-  border-color: var(--stop);
-  background: var(--stop);
+  border-color: var(--issue);
+  background: var(--issue);
   color: var(--surface);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--stop) 85%, var(--ink));
+  background: color-mix(in srgb, var(--issue) 85%, var(--ink));
 }
