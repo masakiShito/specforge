@@ -42,8 +42,8 @@
 }
 
 .messages [data-type='error'] {
-  border-color: var(--stop-line);
-  background: var(--stop-soft);
+  border-color: var(--issue-line);
+  background: var(--issue-soft);
 }
 
 .messages [data-type='warning'],
@@ -71,7 +71,8 @@
 }
 
 .required {
-  color: var(--stop);
+  color: var(--ink-3);
+  font-weight: 400;
   font-size: 0.75rem;
 }
 
@@ -83,7 +84,7 @@
 }
 
 .error {
-  color: var(--stop);
+  color: var(--issue);
 }
 
 .checkbox {
@@ -108,7 +109,10 @@
 }
 
 .unknown {
-  color: var(--stop);
+  padding: 0 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-2);
 }
 
 .buttons {
@@ -119,7 +123,7 @@
 }
 
 .buttons [data-double='true'] {
-  outline: 3px double var(--stop);
+  outline: 3px double var(--issue);
   outline-offset: 3px;
 }
 

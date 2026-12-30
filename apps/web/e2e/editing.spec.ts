@@ -31,7 +31,7 @@ test('sample can be restored', async ({ page }) => {
 
 test('no page scrolls sideways on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const name of ['設計書', 'ユースケース', '試運転', '路線図', '点検']) {
+  for (const name of ['ホーム', '設計書', 'ユースケース', '試運転', '路線図', '点検']) {
     await view(page, name).click();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth

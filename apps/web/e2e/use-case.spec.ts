@@ -16,7 +16,10 @@ const proceed = (page: Page) => page.getByRole('button', { name: '書き込ん�
 
 async function answer(page: Page, asked: RegExp, label: RegExp, text: string) {
   await expect(question(page, asked)).toBeVisible();
-  await page.getByRole('textbox', { name: label }).fill(text);
+  await page
+    .getByRole('textbox', { name: label })
+    .or(page.getByRole('combobox', { name: label }))
+    .fill(text);
   await proceed(page);
 }
 

@@ -50,6 +50,12 @@
 .bar span {
   flex: 1;
   min-width: 0;
+  background: var(--line-strong);
+}
+
+/* Red is kept for the one question to answer next. */
+.bar [data-next='true'],
+.legend [data-next] {
   background: var(--stop);
 }
 
@@ -85,7 +91,7 @@
 .legend span {
   width: 14px;
   height: 6px;
-  background: var(--stop);
+  background: var(--line-strong);
 }
 
 .screen {
@@ -239,10 +245,14 @@
 .rail [data-part='stop'] i {
   width: 18px;
   height: 18px;
-  border: 0;
+  border: 2.5px solid var(--ink-3);
   border-radius: 2px;
-  background: var(--stop);
   transform: rotate(45deg);
+}
+
+.route[data-next='true'] [data-part='stop'] i {
+  border: 0;
+  background: var(--stop);
 }
 
 .rail [data-part='stop']::after,
@@ -278,7 +288,22 @@
 }
 
 .route[data-status='blocked'] .ending {
+  color: var(--ink-2);
+}
+
+.route[data-next='true'] .ending {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ending strong {
+  padding: 1px 7px;
+  margin-left: 10px;
+  border: 1px solid var(--stop);
+  border-radius: 4px;
   color: var(--stop);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .ending em {

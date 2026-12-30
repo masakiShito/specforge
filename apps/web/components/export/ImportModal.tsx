@@ -292,13 +292,13 @@ export function ImportModal({ isOpen, onClose, onImport }: ImportModalProps) {
         <div
           style={{
             padding: '12px',
-            backgroundColor: 'var(--stop-soft)',
-            border: '1px solid var(--stop-line)',
+            backgroundColor: 'var(--issue-soft)',
+            border: '1px solid var(--issue-line)',
             borderRadius: '8px',
             marginBottom: '16px',
           }}
         >
-          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--stop)', fontWeight: 500 }}>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--issue)', fontWeight: 500 }}>
             {error}
           </p>
           {validationErrors.length > 0 && (
@@ -307,7 +307,7 @@ export function ImportModal({ isOpen, onClose, onImport }: ImportModalProps) {
                 margin: '8px 0 0',
                 paddingLeft: '20px',
                 fontSize: '0.75rem',
-                color: 'var(--stop)',
+                color: 'var(--issue)',
               }}
             >
               {validationErrors.map((err, index) => (

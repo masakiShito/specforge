@@ -88,7 +88,7 @@ const seeds: Seed[] = [
           inputType: 'select',
           required: true,
           editable: true,
-          options: 'credit / bank',
+          options: 'credit=クレジットカード / bank=銀行振込',
         },
         {
           name: 'カード番号',
@@ -248,7 +248,7 @@ const seeds: Seed[] = [
         {
           errorCode: '401',
           errorName: 'Unauthorized',
-          condition: '認証トークンが無効',
+          condition: 'ログインしていない',
           message: 'ログインしてください',
         },
       ],
@@ -287,7 +287,7 @@ const seeds: Seed[] = [
         {
           errorCode: '400',
           errorName: 'Bad Request',
-          condition: '必須パラメータ不足',
+          condition: '入力の不足',
           message: '入力内容に誤りがあります',
         },
         {

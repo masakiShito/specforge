@@ -6,11 +6,14 @@ import { headline, openDemo, runPath, view } from './helpers';
 
 const NETWORK_QUESTION = '通信が途中で切れたとき、何と表示しますか？';
 
-test.beforeEach(({ page }) => openDemo(page));
+test.beforeEach(async ({ page }) => {
+  await openDemo(page);
+  await view(page, '路線図').click();
+});
 
 test('the map shows where each path stops and leads into the run', async ({ page }) => {
   await expect(headline(page)).toHaveText('15本の経路のうち、5本が最後まで通ります');
-  await page.getByRole('button', { name: '止まるところから試運転' }).click();
+  await page.getByRole('button', { name: '次に答える問いから試運転' }).click();
   await expect(page.getByText('ここから先は、設計書に書かれていません')).toBeVisible();
 });
 
@@ -35,6 +38,7 @@ test('answering a question writes the document and lets the run continue', async
 
   // Two paths stopped at this question. Both now reach the end, also after a reload.
   await page.reload();
+  await view(page, '路線図').click();
   await expect(headline(page)).toContainText('7本が');
 });
 

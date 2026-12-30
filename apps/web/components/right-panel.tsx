@@ -64,7 +64,11 @@ const SCORE_COLORS: Record<
 > = {
   good: { color: 'var(--go)', bg: 'var(--go-soft)', border: 'var(--go-line)' },
   caution: { color: 'var(--caution)', bg: 'var(--caution-soft)', border: 'var(--caution-line)' },
-  'needs-improvement': { color: 'var(--stop)', bg: 'var(--stop-soft)', border: 'var(--stop-line)' },
+  'needs-improvement': {
+    color: 'var(--issue)',
+    bg: 'var(--issue-soft)',
+    border: 'var(--issue-line)',
+  },
 };
 
 function QualityScoreDisplay({
@@ -194,7 +198,7 @@ export function RightPanel({
                   fontSize: '0.7rem',
                   fontWeight: 600,
                   color: 'var(--on-accent)',
-                  backgroundColor: 'var(--stop)',
+                  backgroundColor: 'var(--issue)',
                   borderRadius: '9999px',
                   padding: '0 5px',
                 }}

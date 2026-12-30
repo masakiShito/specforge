@@ -1,0 +1,155 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 40px;
+  max-width: 1120px;
+  padding: 16px 0 32px;
+  margin: 0 auto;
+}
+
+.main {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.main > * {
+  width: 100%;
+}
+
+.main > :global(.btn) {
+  width: auto;
+  margin-left: -14px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  line-height: 1.4;
+}
+
+.head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+
+.done {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.done p {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+}
+
+.side {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.side h2 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+
+.side ol {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.side li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  place-items: center;
+}
+
+.side [data-state='done'] .number {
+  border-color: var(--go);
+  color: var(--go);
+}
+
+.side [data-state='current'] .number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.side li p,
+.side li button {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.side li button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.side li button:hover {
+  color: var(--accent);
+  text-decoration-color: currentcolor;
+}
+
+.side [data-state='current'] > div > :first-child {
+  font-weight: 700;
+}
+
+.side li .status {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 960px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

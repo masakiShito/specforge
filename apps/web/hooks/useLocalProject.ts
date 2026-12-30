@@ -1,7 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createSampleProject, isProject, type DocumentKind } from '@specforge/document-schema';
+import {
+  createSampleProject,
+  instantiateDocument,
+  isProject,
+  type Document,
+  type DocumentKind,
+} from '@specforge/document-schema';
 
 import { adoptDocuments } from '../lib/document-editor/adopt-documents';
 import { createDocument, newDocumentId } from '../lib/document-editor/create-document';
@@ -30,13 +36,31 @@ function sampleSnapshot(): Snapshot {
   };
 }
 
+/** Stored documents carry the labels of the template they were made from. Use today's. */
+function refreshTemplates({ project, documentStates }: Snapshot): Snapshot {
+  const documents = project.documents.map(
+    ({ id, kind, key, title, version }): Document => ({
+      ...instantiateDocument(kind, id),
+      key,
+      title,
+      version,
+    })
+  );
+  return {
+    project: { ...project, documents },
+    documentStates: Object.fromEntries(
+      documents.map((document) => [document.id, { ...documentStates[document.id]!, document }])
+    ),
+  };
+}
+
 function readSnapshot(): Snapshot | undefined {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Snapshot | null;
     const isUsable =
       isProject(stored?.project) &&
       stored.project.documents.every((document) => stored.documentStates?.[document.id]);
-    return isUsable ? stored : undefined;
+    return isUsable ? refreshTemplates(stored) : undefined;
   } catch {
     return undefined;
   }

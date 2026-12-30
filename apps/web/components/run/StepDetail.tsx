@@ -10,6 +10,7 @@ export function StepDetail({
   onOpenSource,
 }: {
   step: Step;
+  /** Entered values as people read them. */
   values: Record<string, string>;
   onOpenSource: (source: SourceRef) => void;
 }) {
@@ -41,7 +42,10 @@ export function StepDetail({
         <dl className={styles.flows}>
           {flows.map((flow) => (
             <div key={flow.key}>
-              <dt>{flow.key}</dt>
+              <dt>
+                {flow.label}
+                {flow.label !== flow.key && <code>{flow.key}</code>}
+              </dt>
               <dd>{describeOrigin(flow.origin, values)}</dd>
             </div>
           ))}

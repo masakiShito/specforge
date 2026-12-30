@@ -394,13 +394,13 @@ export function ExportModal({
         <div
           style={{
             padding: '12px',
-            backgroundColor: 'var(--stop-soft)',
-            border: '1px solid var(--stop-line)',
+            backgroundColor: 'var(--issue-soft)',
+            border: '1px solid var(--issue-line)',
             borderRadius: '8px',
             marginBottom: '16px',
           }}
         >
-          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--stop)' }}>{error}</p>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--issue)' }}>{error}</p>
         </div>
       )}
 

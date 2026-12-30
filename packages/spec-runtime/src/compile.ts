@@ -12,7 +12,9 @@ import {
   type LocatedRow,
 } from './read';
 import { parseRules } from './rules';
+import { suggestMessages, suggestSources } from './suggest';
 import { compileUseCases } from './use-cases';
+import { describeTrigger } from './words';
 import type {
   Constraint,
   Fix,
@@ -230,7 +232,11 @@ function buildContext(catalog: Catalog, document: RuntimeDocument): Context {
       options: choices
         .split(/[/|／]/)
         .map((choice) => choice.trim())
-        .filter(Boolean),
+        .filter(Boolean)
+        .map((choice) => {
+          const [value = '', label = ''] = choice.split(/[=＝](.*)/).map((part) => part.trim());
+          return { value, label: label || value };
+        }),
       note,
       source,
     };
@@ -361,7 +367,7 @@ function outcomesOf(context: Context, binding: Binding): Outcome[] {
     const code = text(row, 'errorCode');
     if (outcomes.some((outcome) => outcome.key === code)) continue;
     const label = text(row, 'condition') || text(row, 'errorName');
-    outcomes.push({ key: code, label: label ? `${code} ${label}` : code, kind: 'error' });
+    outcomes.push({ key: code, label: label ? `${label}（${code}）` : code, kind: 'error' });
   }
 
   outcomes.push({ key: 'network', label: '通信が切れた', kind: 'hazard' });
@@ -392,6 +398,8 @@ class Run {
 
   hole(input: {
     id: string;
+    /** Id under which earlier versions recorded a decision on this question. */
+    formerId?: string;
     kind: HoleKind;
     station: Station;
     question: string;
@@ -399,10 +407,12 @@ class Run {
     source: SourceRef;
     fixes?: Fix[];
   }): void {
+    const { formerId, ...rest } = input;
     const hole: Hole = {
-      ...input,
+      ...rest,
       fixes: input.fixes ?? [],
-      waivedReason: this.context.waived.get(input.id),
+      waivedReason:
+        this.context.waived.get(input.id) ?? this.context.waived.get(formerId ?? input.id),
     };
     this.steps.push({
       station: hole.station,
@@ -419,7 +429,7 @@ function play(context: Context, binding: Binding, outcome: Outcome): SpecPath {
   run.step({
     station: 'screen',
     title: binding.name,
-    detail: [binding.trigger, binding.action].filter(Boolean).join(' · '),
+    detail: [describeTrigger(binding.trigger), binding.action].filter(Boolean).join(' · '),
     source: binding.implicit ? undefined : binding.source,
   });
 
@@ -559,7 +569,19 @@ function playLocal(run: Run, context: Context, binding: Binding): void {
           documentId: document.id,
           documentTitle: document.title,
           fieldId: binding.source.fieldId,
-          inputs: [{ key: 'value', label: '対象', type: 'text', placeholder: '例: paymentMethod' }],
+          inputs: [
+            {
+              key: 'value',
+              label: '対象',
+              type: 'text',
+              placeholder: '例: 支払い方法',
+              suggestions: context.fields.map((field) => ({
+                value: field.key,
+                label: field.name,
+                group: '画面の項目',
+              })),
+            },
+          ],
           write: {
             op: 'set-cell',
             rowIndex: binding.source.rowIndex ?? 0,
@@ -571,12 +593,13 @@ function playLocal(run: Run, context: Context, binding: Binding): void {
     return;
   }
 
+  const target = context.fields.find((field) => sameName(field.key, binding.target));
   const dependents = context.fields.filter((field) =>
     field.visibleCondition.includes(binding.target)
   );
   run.step({
     station: 'result',
-    title: `${binding.target}に応じて画面を変える`,
+    title: `「${target?.name ?? binding.target}」に応じて画面を変える`,
     detail: dependents.length
       ? `表示が変わる項目: ${dependents.map((field) => field.name).join('、')}`
       : binding.action,
@@ -585,7 +608,7 @@ function playLocal(run: Run, context: Context, binding: Binding): void {
 }
 
 function playInvalid(run: Run, context: Context, binding: Binding): void {
-  const { document, messages } = context;
+  const { messages } = context;
   const byField = new Map<string, Constraint[]>();
   for (const constraint of context.constraints) {
     byField.set(constraint.fieldKey, [...(byField.get(constraint.fieldKey) ?? []), constraint]);
@@ -620,7 +643,7 @@ function playInvalid(run: Run, context: Context, binding: Binding): void {
       why: '検査の条件はありますが、対応するメッセージがありません。',
       source,
       fixes: [
-        messageFix(document, messages, {
+        messageFix(context, {
           eventName: '',
           outcome: `invalid:${fieldKey}`,
           condition: `${fieldName}の入力に誤り`,
@@ -642,7 +665,7 @@ const HAZARDS: Record<string, { step: string; question: string; why: string; exa
   expired: {
     step: 'ログインの期限が切れている',
     question: 'ログインが切れていたとき、どう案内しますか？',
-    why: '認証が必要なAPIですが、認証に失敗したときの応答も案内もありません。',
+    why: 'ログインが必要なAPIですが、ログインしていないときの応答も案内もありません。',
     example: '例: ログインの有効期限が切れました。もう一度ログインしてください',
   },
   double: {
@@ -663,16 +686,20 @@ function playFailure(run: Run, context: Context, binding: Binding, outcome: Outc
   const api = binding.api!;
   const { document, messages } = context;
   const hazard = HAZARDS[outcome.key];
-  const callTitle = `${api.method} ${api.endpoint || api.title}`;
 
   if (outcome.key === 'error') {
-    run.step({ station: 'api', title: callTitle, detail: api.title, source: apiSource(api) });
+    run.step({
+      station: 'api',
+      title: `${api.title}を呼ぶ`,
+      detail: addressOf(api),
+      source: apiSource(api),
+    });
     run.hole({
       id: `${api.document.id}|errors`,
       kind: 'no-errors',
       station: 'api',
       question: `${api.title}は、どんなときに失敗しますか？`,
-      why: 'エラーレスポンスがひとつも書かれていません。',
+      why: '失敗したときの応答がひとつも書かれていません。',
       source: fieldSource(api.document, 'error-responses/error-responses'),
       fixes: [
         {
@@ -682,7 +709,7 @@ function playFailure(run: Run, context: Context, binding: Binding, outcome: Outc
           documentTitle: api.title,
           fieldId: fieldSource(api.document, 'error-responses/error-responses').fieldId,
           inputs: [
-            { key: 'errorCode', label: 'コード', type: 'text', placeholder: '例: 400' },
+            { key: 'errorCode', label: 'エラーコード', type: 'text', placeholder: '例: 400' },
             {
               key: 'condition',
               label: '発生条件',
@@ -698,21 +725,25 @@ function playFailure(run: Run, context: Context, binding: Binding, outcome: Outc
   }
 
   let phrases: string[] = [];
+  let condition = outcome.label;
+  let apiMessage = '';
   if (hazard) {
     run.step({
       station: outcome.key === 'double' ? 'screen' : 'api',
       title: hazard.step,
-      detail: callTitle,
+      detail: api.title,
       source: apiSource(api),
       inferred: true,
     });
   } else {
     const error = api.errors.find(({ row }) => text(row, 'errorCode') === outcome.key)!;
+    condition = text(error.row, 'condition') || text(error.row, 'errorName') || outcome.label;
+    apiMessage = text(error.row, 'message');
     phrases = [text(error.row, 'condition'), text(error.row, 'errorName'), outcome.key];
     run.step({
       station: 'api',
-      title: `${callTitle} が ${outcome.key} を返す`,
-      detail: text(error.row, 'condition') || text(error.row, 'message'),
+      title: `${api.title}が「${outcome.label}」を返す`,
+      detail: addressOf(api),
       source: error.source,
       inferred: binding.apiInferred,
     });
@@ -727,19 +758,23 @@ function playFailure(run: Run, context: Context, binding: Binding, outcome: Outc
     run.step(messageStep(message, 'result'));
     return;
   }
+  // Losing the connection or the login is the same event wherever it happens, so ask once a screen.
+  const isShared = /^(network|expired|401)$/.test(outcome.key);
+  const ownId = `${binding.name}|${outcome.key}|message`;
   run.hole({
-    id: `${binding.name}|${outcome.key}|message`,
+    id: isShared ? `|${outcome.key}|message` : ownId,
+    formerId: ownId,
     kind: 'no-message',
     station: 'result',
     question: hazard?.question ?? `${outcome.label}のとき、画面には何と表示しますか？`,
     why: hazard?.why ?? 'APIはこのエラーを返しますが、画面側に受け止めるメッセージがありません。',
     source: fieldSource(document, 'messages/messages'),
     fixes: [
-      messageFix(document, messages, {
-        // Losing the connection or the login is the same event wherever it happens.
-        eventName: /^(network|expired|401)$/.test(outcome.key) ? '' : binding.name,
+      messageFix(context, {
+        eventName: isShared ? '' : binding.name,
         outcome: outcome.key,
-        condition: outcome.label,
+        condition,
+        apiMessage,
         type: outcome.key === 'empty' || outcome.key === 'double' ? 'info' : 'error',
         placeholder: hazard?.example ?? '利用者が次に何をすればよいかを書きます',
       }),
@@ -775,8 +810,8 @@ function callApi(run: Run, context: Context, binding: Binding, api: Api): ValueF
 
   run.step({
     station: 'api',
-    title: `${api.method} ${api.endpoint || api.title}`,
-    detail: api.title,
+    title: `${api.title}を呼ぶ`,
+    detail: addressOf(api),
     source: apiSource(api),
     inferred: binding.apiInferred,
     flows,
@@ -789,7 +824,7 @@ function callApi(run: Run, context: Context, binding: Binding, api: Api): ValueF
       kind: 'param-unsourced',
       station: 'api',
       question: `${text(row, 'parameterName') || key}（${key}）の値は、どこから来ますか？`,
-      why: `${api.title}の必須パラメータですが、画面にも、先に呼んだAPIの応答にも見当たりません。`,
+      why: `${api.title}に必ず渡す値ですが、画面にも、先に呼んだAPIの応答にも見当たりません。`,
       source: { ...source, columnKey: 'source' },
       fixes: [
         {
@@ -804,6 +839,16 @@ function callApi(run: Run, context: Context, binding: Binding, api: Api): ValueF
               label: '値の出どころ',
               type: 'text',
               placeholder: '例: 会員情報に登録済みの住所',
+              suggestions: suggestSources({
+                target: { key, label: text(row, 'parameterName') || key },
+                fields: context.fields,
+                called: [...new Set(responders)],
+                otherApis: context.catalog.apis.filter(
+                  (other) => other !== api && !responders.includes(other)
+                ),
+                entities: context.catalog.entities,
+                fixed: ['ログイン中の利用者'],
+              }),
             },
           ],
           write: { op: 'set-cell', rowIndex: source.rowIndex ?? 0, columnKey: 'source' },
@@ -842,13 +887,13 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
       kind: 'no-data-access',
       station: 'data',
       question: `${api.title}は、どのデータを変えますか？`,
-      why: `${api.method} のAPIですが、データ操作が書かれていません。`,
+      why: `${api.method} のAPIですが、どのデータを変えるかが書かれていません。`,
       source,
       fixes: catalog.entities.length
         ? [
             {
               id: 'data',
-              label: 'データ操作を書く',
+              label: '変えるデータを書く',
               documentId: api.document.id,
               documentTitle: api.title,
               fieldId: source.fieldId,
@@ -865,7 +910,7 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
                 },
                 {
                   key: 'entityName',
-                  label: 'エンティティ',
+                  label: 'データ',
                   type: 'select',
                   options: catalog.entities.map((entity) => ({
                     value: entity.physicalName,
@@ -895,8 +940,8 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
         id: `${api.document.id}|entity|${name}`,
         kind: 'entity-missing',
         station: 'data',
-        question: `「${name || '名前のないエンティティ'}」とは、どのデータですか？`,
-        why: 'データ操作に書かれていますが、ER設計書に同じ名前のエンティティがありません。',
+        question: `「${name || '名前のないデータ'}」とは、どのデータですか？`,
+        why: 'データ操作に書かれていますが、ER設計書に同じ名前のデータがありません。',
         source: { ...source, columnKey: 'entityName' },
         fixes:
           entities && name
@@ -908,7 +953,7 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
                   documentTitle: catalog.titles.get(entities.documentId) ?? '',
                   fieldId: entities.fieldId,
                   inputs: [
-                    { key: 'entityName', label: 'エンティティ名', type: 'text', initial: name },
+                    { key: 'entityName', label: 'データの名前', type: 'text', initial: name },
                     {
                       key: 'description',
                       label: '説明',
@@ -972,7 +1017,7 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
         kind: 'column-unsourced',
         station: 'data',
         question: `${entity.title}の${text(attribute.row, 'attributeName') || key}（${key}）には、何が入りますか？`,
-        why: 'NULLを許可しない列ですが、入れる値を決めている記述がありません。',
+        why: '空のままにはできない項目ですが、入れる値を決めている記述がありません。',
         source: { ...source, columnKey: 'mapping' },
         fixes: [
           {
@@ -984,9 +1029,16 @@ function changeData(run: Run, context: Context, api: Api, flows: ValueFlow[]): v
             inputs: [
               {
                 key: 'value',
-                label: `${key} =`,
+                label: `${text(attribute.row, 'attributeName') || key}（${key}）に入れる値`,
                 type: 'text',
                 placeholder: '例: 明細の合計をサーバーで計算',
+                suggestions: suggestSources({
+                  target: { key, label: text(attribute.row, 'attributeName') || key },
+                  receiver: api,
+                  otherApis: catalog.apis.filter((other) => other !== api),
+                  entities: catalog.entities.filter((other) => other !== entity),
+                  fixed: ['ログイン中の利用者', '処理した日時', '自動で採番'],
+                }),
               },
             ],
             write: {
@@ -1124,7 +1176,7 @@ function finish(run: Run, context: Context, binding: Binding, api: Api): void {
     why: 'APIは成功しますが、メッセージも遷移先も、応答を映す項目もありません。',
     source: { ...binding.source, columnKey: 'nextScreen' },
     fixes: [
-      messageFix(context.document, context.messages, {
+      messageFix(context, {
         eventName: binding.name,
         outcome: 'success',
         condition: `${binding.name}が完了`,
@@ -1145,6 +1197,8 @@ function showFields(run: Run, context: Context, api: Api | undefined): void {
     ),
     ...context.incoming,
   ];
+  // What has answered by the time the screen opens. Its buttons call their APIs later.
+  const atHand = [...new Set([...(api ? [api] : []), ...context.incoming])];
   const flows: ValueFlow[] = [];
   const missing: number[] = [];
   context.fields.forEach((field, index) => {
@@ -1173,7 +1227,7 @@ function showFields(run: Run, context: Context, api: Api | undefined): void {
       kind: 'field-unsourced',
       station: 'result',
       question: `「${field.name}」に出す値は、どこから来ますか？`,
-      why: `画面に表示する項目ですが、${field.key} を返すAPIがありません。`,
+      why: `画面に表示する項目ですが、この値（${field.key}）を返すAPIがありません。`,
       source: { ...field.source, columnKey: 'source' },
       fixes: [
         {
@@ -1188,6 +1242,14 @@ function showFields(run: Run, context: Context, api: Api | undefined): void {
               label: '値の出どころ',
               type: 'text',
               placeholder: '例: 注文日の3営業日後を画面で計算',
+              suggestions: suggestSources({
+                target: { key: field.key, label: field.name },
+                isShown: true,
+                fields: context.fields,
+                called: atHand,
+                otherApis: context.catalog.apis.filter((other) => !atHand.includes(other)),
+                entities: context.catalog.entities,
+              }),
             },
           ],
           write: { op: 'set-cell', rowIndex: field.source.rowIndex ?? 0, columnKey: 'source' },
@@ -1200,6 +1262,9 @@ function showFields(run: Run, context: Context, api: Api | undefined): void {
 // ---------------------------------------------------------------------------
 // Shared pieces
 // ---------------------------------------------------------------------------
+
+/** Method and path, as developers write them. */
+const addressOf = (api: Api) => [api.method, api.endpoint].filter(Boolean).join(' ');
 
 function apiSource(api: Api): SourceRef {
   return fieldSource(api.document, 'endpoint-basic/endpoint');
@@ -1226,14 +1291,15 @@ function moveStep(binding: Binding): Step {
 }
 
 function messageFix(
-  document: RuntimeDocument,
-  messages: LocatedRow[],
+  { document, messages, catalog }: Context,
   options: {
     eventName: string;
     outcome: string;
     condition: string;
     type: string;
     placeholder: string;
+    /** What the API itself says about the failure. */
+    apiMessage?: string;
   }
 ): Fix {
   return {
@@ -1242,7 +1308,20 @@ function messageFix(
     documentId: document.id,
     documentTitle: document.title,
     fieldId: fieldSource(document, 'messages/messages').fieldId,
-    inputs: [{ key: 'messageText', label: '文言', type: 'text', placeholder: options.placeholder }],
+    inputs: [
+      {
+        key: 'messageText',
+        label: '文言',
+        type: 'text',
+        placeholder: options.placeholder,
+        suggestions: suggestMessages(
+          catalog.screens,
+          options.outcome,
+          options.apiMessage ?? '',
+          /^例: (.*)$/.exec(options.placeholder)?.[1] ?? ''
+        ),
+      },
+    ],
     write: {
       op: 'append-row',
       row: {

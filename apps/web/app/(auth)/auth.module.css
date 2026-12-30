@@ -63,9 +63,9 @@
 .error {
   padding: 10px 14px;
   margin: 0 0 16px;
-  border: 1px solid var(--stop-line);
+  border: 1px solid var(--issue-line);
   border-radius: 6px;
-  background: var(--stop-soft);
+  background: var(--issue-soft);
   font-size: 0.875rem;
 }
 

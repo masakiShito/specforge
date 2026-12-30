@@ -89,9 +89,9 @@ const STATUS_COLORS: Record<string, { color: string; bg: string; border: string;
       label: '注意',
     },
     'needs-improvement': {
-      color: 'var(--stop)',
-      bg: 'var(--stop-soft)',
-      border: 'var(--stop-line)',
+      color: 'var(--issue)',
+      bg: 'var(--issue-soft)',
+      border: 'var(--issue-line)',
       label: '要改善',
     },
   };
@@ -102,9 +102,9 @@ const REF_TYPE_LABELS: Record<
 > = {
   'broken-ref': {
     label: '参照切れ',
-    color: 'var(--stop)',
-    bg: 'var(--stop-soft)',
-    border: 'var(--stop-line)',
+    color: 'var(--issue)',
+    bg: 'var(--issue-soft)',
+    border: 'var(--issue-line)',
   },
   'orphan-api': {
     label: '未参照',
@@ -483,9 +483,9 @@ export function ProjectHealthDashboard({
         <SummaryStatCard
           value={totalErrors}
           label="エラー"
-          color="var(--stop)"
-          activeBg="var(--stop-soft)"
-          activeBorder="var(--stop-line)"
+          color="var(--issue)"
+          activeBg="var(--issue-soft)"
+          activeBorder="var(--issue-line)"
         />
         <SummaryStatCard
           value={totalWarnings}
@@ -497,9 +497,9 @@ export function ProjectHealthDashboard({
         <SummaryStatCard
           value={unconnectedRefs.length}
           label="未接続参照"
-          color="var(--stop)"
-          activeBg="var(--stop-soft)"
-          activeBorder="var(--stop-line)"
+          color="var(--issue)"
+          activeBg="var(--issue-soft)"
+          activeBorder="var(--issue-line)"
         />
       </div>
 
@@ -555,7 +555,7 @@ export function ProjectHealthDashboard({
           {sortedDocs.map((doc) => {
             const rowBg =
               doc.status === 'needs-improvement'
-                ? 'var(--stop-soft)'
+                ? 'var(--issue-soft)'
                 : doc.status === 'caution'
                   ? 'var(--caution-soft)'
                   : 'transparent';
@@ -602,7 +602,7 @@ export function ProjectHealthDashboard({
                   style={{
                     textAlign: 'center',
                     fontWeight: 600,
-                    color: doc.errorCount > 0 ? 'var(--stop)' : 'var(--line-strong)',
+                    color: doc.errorCount > 0 ? 'var(--issue)' : 'var(--line-strong)',
                   }}
                 >
                   {doc.errorCount}
@@ -652,7 +652,7 @@ export function ProjectHealthDashboard({
                   fontSize: '0.72rem',
                   fontWeight: 600,
                   color: 'var(--on-accent)',
-                  backgroundColor: 'var(--stop)',
+                  backgroundColor: 'var(--issue)',
                   borderRadius: '9999px',
                   padding: '0 7px',
                   lineHeight: '1.7',

@@ -6,6 +6,7 @@ import {
   applyFix,
   compileSpec,
   documentFromFix,
+  openQuestions,
   waiveHole,
   type Fix,
   type Hole,
@@ -34,6 +35,7 @@ import { DocumentPreview } from './document-preview';
 import { ProjectHealthDashboard } from './health/ProjectHealthDashboard';
 import { ExportModal, ImportModal } from './export';
 import { EditableTitle } from './common/EditableTitle';
+import { HomeView } from './home/HomeView';
 import { RouteMap } from './run/RouteMap';
 import { RunView } from './run/RunView';
 import { UseCaseForm } from './use-case/UseCaseForm';
@@ -61,14 +63,13 @@ const NEW_USE_CASE = 'new';
 
 interface DocumentEditorProps {
   store: ProjectStore;
-  initialView?: View;
   /** Shown at the right end of the header, such as the account menu. */
   headerEnd?: React.ReactNode;
 }
 
-export function DocumentEditor({ store, initialView = 'edit', headerEnd }: DocumentEditorProps) {
+export function DocumentEditor({ store, headerEnd }: DocumentEditorProps) {
   const { project, documentStates, setFieldValue, importDocuments, deleteDocument } = store;
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState<View>('home');
   const [selectedDocumentId, setSelectedDocumentId] = useState(project.documents[0]?.id ?? '');
   const [selectedSectionIdByDocument, setSelectedSectionIdByDocument] = useState<
     Record<string, string>
@@ -132,6 +133,8 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
     opensAdded.current = true;
     void store.addDocument(kind);
   };
+
+  const questionCount = useMemo(() => openQuestions(model).length, [model]);
 
   const validation = useMemo(
     () =>
@@ -376,6 +379,16 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
     setView('run');
   }, []);
 
+  const handleRunUseCase = useCallback((useCaseId: string) => {
+    setRunUseCaseId(useCaseId);
+    setView('run');
+  }, []);
+
+  const handleOpenUseCases = useCallback(() => {
+    setEditedUseCaseId(undefined);
+    setView('cases');
+  }, []);
+
   const renderUseCases = () => {
     const edited = editedUseCaseId ? documentStates[editedUseCaseId] : undefined;
     if (edited || editedUseCaseId === NEW_USE_CASE) {
@@ -403,10 +416,7 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
         useCases={model.useCases}
         onAdd={() => setEditedUseCaseId(NEW_USE_CASE)}
         onEdit={setEditedUseCaseId}
-        onRun={(id) => {
-          setRunUseCaseId(id);
-          setView('run');
-        }}
+        onRun={handleRunUseCase}
       />
     );
   };
@@ -519,7 +529,7 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
         onRename={(title) => void store.renameProject(title)}
         view={view}
         onViewChange={setView}
-        blocked={model.coverage.blocked}
+        questionCount={questionCount}
         isSaving={store.isSaving}
         onImport={() => setShowImportModal(true)}
         onExport={() => setShowExportModal(true)}
@@ -527,6 +537,20 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
       />
 
       <main className={styles.main}>
+        {view === 'home' && (
+          <HomeView
+            model={model}
+            documentCount={designDocuments.length}
+            onAnswer={handleAnswer}
+            onWaive={handleWaive}
+            onOpenSource={handleOpenSource}
+            onRunPath={handleRunPath}
+            onRunUseCase={handleRunUseCase}
+            onOpenEditor={() => setView('edit')}
+            onOpenUseCases={handleOpenUseCases}
+            onOpenMap={() => setView('map')}
+          />
+        )}
         {view === 'edit' && renderEditor()}
         {view === 'cases' && renderUseCases()}
         {view === 'run' && runUseCase && (
@@ -541,10 +565,7 @@ export function DocumentEditor({ store, initialView = 'edit', headerEnd }: Docum
               setEditedUseCaseId(runUseCase.id);
               setView('cases');
             }}
-            onOpenList={() => {
-              setEditedUseCaseId(undefined);
-              setView('cases');
-            }}
+            onOpenList={handleOpenUseCases}
             onLeave={() => setRunUseCaseId(undefined)}
           />
         )}

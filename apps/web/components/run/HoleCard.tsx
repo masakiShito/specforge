@@ -3,19 +3,29 @@
 import { useId, useState } from 'react';
 import { isAnswered, type Fix, type Hole, type SourceRef } from '@specforge/spec-runtime';
 
+import { SuggestInput } from './SuggestInput';
 import styles from './HoleCard.module.css';
 
 interface HoleCardProps {
   hole: Hole;
   /** How many paths stop at this same question. */
   affected: number;
+  /** Put the cursor in the first input when the question appears. */
+  autoFocus?: boolean;
   onAnswer: (fix: Fix, answers: Record<string, string>) => void;
   onWaive: (reason: string) => void;
   onOpenSource: (source: SourceRef) => void;
 }
 
 /** The run has stopped. Ask the question, and take the answer on the spot. */
-export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: HoleCardProps) {
+export function HoleCard({
+  hole,
+  affected,
+  autoFocus = true,
+  onAnswer,
+  onWaive,
+  onOpenSource,
+}: HoleCardProps) {
   const id = useId();
   const [mode, setMode] = useState<string>(hole.fixes[0]?.id ?? 'waive');
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
@@ -27,6 +37,8 @@ export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: Ho
   );
   const [reason, setReason] = useState('');
   const fix = hole.fixes.find((item) => item.id === mode);
+  const setAnswer = (key: string, value: string) =>
+    setAnswers((prev) => ({ ...prev, [key]: value }));
 
   return (
     <section className={styles.card} aria-labelledby={`${id}-question`}>
@@ -68,26 +80,33 @@ export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: Ho
           }}
         >
           {fix.inputs.map((input, index) => (
-            <label key={input.key}>
-              <span>{input.label}</span>
-              {input.type === 'text' ? (
+            <div key={input.key} className={styles.field}>
+              <label htmlFor={`${id}-${input.key}`}>{input.label}</label>
+              {input.type === 'text' && input.suggestions?.length ? (
+                <SuggestInput
+                  id={`${id}-${input.key}`}
+                  value={answers[input.key] ?? ''}
+                  suggestions={input.suggestions}
+                  placeholder={input.placeholder}
+                  autoFocus={autoFocus && index === 0}
+                  onChange={(value) => setAnswer(input.key, value)}
+                />
+              ) : input.type === 'text' ? (
                 <input
+                  id={`${id}-${input.key}`}
                   className="input"
-                  autoFocus={index === 0}
+                  autoFocus={autoFocus && index === 0}
                   autoComplete="off"
                   placeholder={input.placeholder}
                   value={answers[input.key] ?? ''}
-                  onChange={(event) =>
-                    setAnswers((prev) => ({ ...prev, [input.key]: event.target.value }))
-                  }
+                  onChange={(event) => setAnswer(input.key, event.target.value)}
                 />
               ) : (
                 <select
+                  id={`${id}-${input.key}`}
                   className="input"
                   value={answers[input.key] ?? ''}
-                  onChange={(event) =>
-                    setAnswers((prev) => ({ ...prev, [input.key]: event.target.value }))
-                  }
+                  onChange={(event) => setAnswer(input.key, event.target.value)}
                 >
                   <option value="">選択してください</option>
                   {input.options?.map((option) => (
@@ -97,7 +116,7 @@ export function HoleCard({ hole, affected, onAnswer, onWaive, onOpenSource }: Ho
                   ))}
                 </select>
               )}
-            </label>
+            </div>
           ))}
           <div className={styles.submit}>
             <button type="submit" className="btn btn-primary" disabled={!isAnswered(fix, answers)}>

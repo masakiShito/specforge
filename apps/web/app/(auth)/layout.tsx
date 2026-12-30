@@ -49,7 +49,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             width="20"
             height="20"
             rx="2"
-            fill="var(--stop)"
+            fill="var(--issue)"
             transform="rotate(45 313 75)"
           />
         </svg>

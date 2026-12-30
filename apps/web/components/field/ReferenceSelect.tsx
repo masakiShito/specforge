@@ -28,8 +28,8 @@ function getInputStyle(hasError: boolean, hasWarning: boolean, isInvalid: boolea
   let border = '1px solid var(--line)';
   let bg = 'var(--surface)';
   if (isInvalid || hasError) {
-    border = '1.5px solid var(--stop)';
-    bg = 'var(--stop-soft)';
+    border = '1.5px solid var(--issue)';
+    bg = 'var(--issue-soft)';
   } else if (hasWarning) {
     border = '1.5px solid var(--caution)';
     bg = 'var(--caution-soft)';
@@ -98,9 +98,9 @@ const navBtnStyle: CSSProperties = {
 const invalidBadgeStyle: CSSProperties = {
   display: 'inline-block',
   fontSize: '0.72rem',
-  color: 'var(--stop)',
-  backgroundColor: 'var(--stop-soft)',
-  border: '1px solid var(--stop-line)',
+  color: 'var(--issue)',
+  backgroundColor: 'var(--issue-soft)',
+  border: '1px solid var(--issue-line)',
   borderRadius: '4px',
   padding: '1px 6px',
   marginTop: '4px',

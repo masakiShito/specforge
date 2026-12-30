@@ -3,14 +3,16 @@ import type { ReactNode } from 'react';
 import { EditableTitle } from './common/EditableTitle';
 import styles from './workspace.module.css';
 
-export type View = 'edit' | 'cases' | 'run' | 'map' | 'health';
+export type View = 'home' | 'edit' | 'cases' | 'run' | 'map' | 'health';
 
-const VIEWS: { id: View; label: string }[] = [
-  { id: 'edit', label: '設計書' },
+/** In the order of the work: where to start, what to write, how to try it, and the check. */
+const VIEWS: { id: View; label: string; startsGroup?: boolean }[] = [
+  { id: 'home', label: 'ホーム' },
+  { id: 'edit', label: '設計書', startsGroup: true },
   { id: 'cases', label: 'ユースケース' },
-  { id: 'run', label: '試運転' },
+  { id: 'run', label: '試運転', startsGroup: true },
   { id: 'map', label: '路線図' },
-  { id: 'health', label: '点検' },
+  { id: 'health', label: '点検', startsGroup: true },
 ];
 
 interface WorkspaceHeaderProps {
@@ -18,8 +20,8 @@ interface WorkspaceHeaderProps {
   onRename: (title: string) => void;
   view: View;
   onViewChange: (view: View) => void;
-  /** Number of paths that do not reach the end. */
-  blocked: number;
+  /** Number of questions left to answer. */
+  questionCount: number;
   isSaving: boolean;
   onImport: () => void;
   onExport: () => void;
@@ -31,7 +33,7 @@ export function WorkspaceHeader({
   onRename,
   view,
   onViewChange,
-  blocked,
+  questionCount,
   isSaving,
   onImport,
   onExport,
@@ -45,18 +47,19 @@ export function WorkspaceHeader({
       </div>
 
       <nav className={styles.views} aria-label="画面の切り替え">
-        {VIEWS.map(({ id, label }) => (
+        {VIEWS.map(({ id, label, startsGroup }) => (
           <button
             key={id}
             type="button"
+            data-starts-group={startsGroup}
             aria-current={view === id ? 'page' : undefined}
             onClick={() => onViewChange(id)}
           >
             {label}
-            {id === 'map' && blocked > 0 && (
+            {id === 'home' && questionCount > 0 && (
               <span className={styles.badge}>
-                {blocked}
-                <span className="visually-hidden">本が途中で止まる</span>
+                {questionCount}
+                <span className="visually-hidden">個の問いが残っている</span>
               </span>
             )}
           </button>

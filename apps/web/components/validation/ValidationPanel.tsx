@@ -14,9 +14,9 @@ const SEVERITY_CONFIG: Record<
   { color: string; backgroundColor: string; borderColor: string; label: string }
 > = {
   error: {
-    color: 'var(--stop)',
-    backgroundColor: 'var(--stop-soft)',
-    borderColor: 'var(--stop-line)',
+    color: 'var(--issue)',
+    backgroundColor: 'var(--issue-soft)',
+    borderColor: 'var(--issue-line)',
     label: 'エラー',
   },
   warning: {
@@ -29,7 +29,7 @@ const SEVERITY_CONFIG: Record<
     color: 'var(--ink-3)',
     backgroundColor: 'var(--surface-2)',
     borderColor: 'var(--line)',
-    label: 'Info',
+    label: '参考',
   },
 };
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { openDemo } from './helpers';
 
-for (const width of [375, 640, 720, 960, 1024, 1080, 1081, 1200, 1280, 1440]) {
+for (const width of [375, 640, 720, 960, 1024, 1080, 1200, 1279, 1280, 1440]) {
   test(`the header controls do not overlap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await openDemo(page);

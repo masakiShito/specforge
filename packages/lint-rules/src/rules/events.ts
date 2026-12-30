@@ -84,9 +84,8 @@ export function validateEvents(
         fieldLabel: ctx.fieldLabel,
         rowIndex,
         columnKey: 'target',
-        message: `行 ${rowIndex + 1}: onChange イベントなのに対象が未指定です`,
-        reason:
-          'onChange は特定の入力項目に紐づくイベントです。対象が不明だと、どの項目の変更時に発火するか分かりません。',
+        message: `行 ${rowIndex + 1}: 「値を変えたとき」のイベントなのに対象が未指定です`,
+        reason: '対象が空欄だと、どの項目の値を変えたときに起きるのか分かりません。',
         fix: '「対象」にどの画面項目の変更がトリガーになるかを記載してください。',
       });
     }

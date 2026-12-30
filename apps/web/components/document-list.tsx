@@ -380,7 +380,7 @@ export function DocumentList({
                                     border: 'none',
                                     borderRadius: '4px',
                                     cursor: 'pointer',
-                                    color: 'var(--stop)',
+                                    color: 'var(--issue)',
                                     fontSize: '0.75rem',
                                   }}
                                 >

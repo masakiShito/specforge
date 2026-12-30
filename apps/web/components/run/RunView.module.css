@@ -108,9 +108,11 @@
   background: var(--go);
 }
 
+/* Hollow: these only say that a run would stop. Red marks the stop itself. */
 .outcomes [data-status='blocked'] i {
+  border: 2px solid var(--ink-3);
   border-radius: 1px;
-  background: var(--stop);
+  background: var(--surface);
   transform: rotate(45deg);
 }
 
@@ -204,7 +206,7 @@
 
 .steps [data-state='stopped'] .station {
   padding-top: 18px;
-  color: var(--stop);
+  color: var(--ink);
 }
 
 .step {
@@ -269,7 +271,13 @@
 
 .flows dt {
   overflow-wrap: anywhere;
+}
+
+.flows code {
+  margin-left: 8px;
+  color: var(--ink-3);
   font-family: var(--mono);
+  font-size: 0.75rem;
 }
 
 .flows dd {
@@ -326,7 +334,7 @@
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1279px) {
   .chooser {
     grid-template-columns: minmax(0, 1fr);
   }

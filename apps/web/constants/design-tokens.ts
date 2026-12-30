@@ -51,11 +51,11 @@ export const colors = {
   },
 
   error: {
-    50: 'var(--stop-soft)',
-    100: 'var(--stop-soft)',
-    200: 'var(--stop-line)',
-    500: 'var(--stop)',
-    600: 'var(--stop)',
+    50: 'var(--issue-soft)',
+    100: 'var(--issue-soft)',
+    200: 'var(--issue-line)',
+    500: 'var(--issue)',
+    600: 'var(--issue)',
   },
 
   info: {

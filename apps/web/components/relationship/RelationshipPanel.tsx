@@ -132,9 +132,9 @@ function BrokenBadge() {
         display: 'inline-block',
         fontSize: '0.6rem',
         fontWeight: 600,
-        color: 'var(--stop)',
-        backgroundColor: 'var(--stop-soft)',
-        border: '1px solid var(--stop-line)',
+        color: 'var(--issue)',
+        backgroundColor: 'var(--issue-soft)',
+        border: '1px solid var(--issue-line)',
         borderRadius: '4px',
         padding: '0 5px',
         lineHeight: '1.6',
@@ -165,12 +165,12 @@ function RelationCard({
   onClickApi?: () => void;
 }) {
   const bgColor = relation.broken
-    ? 'var(--stop-soft)'
+    ? 'var(--issue-soft)'
     : highlight !== 'none'
       ? 'var(--accent-soft)'
       : 'var(--surface-2)';
   const borderColor = relation.broken
-    ? 'var(--stop-line)'
+    ? 'var(--issue-line)'
     : highlight !== 'none'
       ? 'var(--accent-line)'
       : 'var(--line)';
@@ -374,7 +374,7 @@ export function RelationshipPanel({
           接続: <strong>{allRelations.length}</strong>
         </span>
         {brokenCount > 0 && (
-          <span style={{ color: 'var(--stop)', fontWeight: 600 }}>参照切れ: {brokenCount}</span>
+          <span style={{ color: 'var(--issue)', fontWeight: 600 }}>参照切れ: {brokenCount}</span>
         )}
       </div>
 
@@ -394,13 +394,13 @@ export function RelationshipPanel({
                 fontWeight: isActive ? 600 : 400,
                 color: isActive
                   ? opt.id === 'broken'
-                    ? 'var(--stop)'
+                    ? 'var(--issue)'
                     : 'var(--accent)'
                   : 'var(--ink-3)',
                 backgroundColor: 'transparent',
                 border: 'none',
                 borderBottom: isActive
-                  ? `2px solid ${opt.id === 'broken' ? 'var(--stop)' : 'var(--accent)'}`
+                  ? `2px solid ${opt.id === 'broken' ? 'var(--issue)' : 'var(--accent)'}`
                   : '2px solid transparent',
                 cursor: 'pointer',
               }}
@@ -413,7 +413,7 @@ export function RelationshipPanel({
                     fontSize: '0.6rem',
                     fontWeight: 600,
                     color: 'var(--on-accent)',
-                    backgroundColor: 'var(--stop)',
+                    backgroundColor: 'var(--issue)',
                     borderRadius: '9999px',
                     padding: '0 4px',
                   }}

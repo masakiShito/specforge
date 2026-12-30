@@ -119,7 +119,7 @@ export function SectionList({
                       <IssueBadge
                         count={issueCounts.error}
                         color="var(--on-accent)"
-                        bg="var(--stop)"
+                        bg="var(--issue)"
                       />
                     )}
                     {issueCounts && issueCounts.warning > 0 && (
@@ -130,7 +130,7 @@ export function SectionList({
                       />
                     )}
                     {!issueCounts && missingCount > 0 && (
-                      <IssueBadge count={missingCount} color="var(--on-accent)" bg="var(--stop)" />
+                      <IssueBadge count={missingCount} color="var(--on-accent)" bg="var(--issue)" />
                     )}
                   </div>
                 </div>

@@ -134,7 +134,8 @@
 }
 
 .rail [data-part='stop'] {
-  color: var(--stop);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .rail [data-part='stop'] i {
@@ -159,7 +160,7 @@
 }
 
 .verdict[data-status='blocked'] {
-  color: var(--stop);
+  color: var(--ink);
 }
 
 .verdict[data-status='waived'] {
