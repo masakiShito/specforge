@@ -43,7 +43,7 @@ interface UseProjectSyncReturn {
   handleDeleteDocumentWithSync: (documentId: string) => Promise<void>;
   handleDocumentTitleChangeWithSync: (documentId: string, title: string) => Promise<void>;
   handleProjectTitleChangeWithSync: (title: string) => Promise<void>;
-  handleImportDocumentsWithSync: (states: DocumentEditorState[]) => Promise<void>;
+  handleImportDocumentsWithSync: (states: DocumentEditorState[]) => Promise<string[]>;
   handleReorderDocumentsWithSync: (documentIds: string[]) => Promise<void>;
 }
 
@@ -377,7 +377,7 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
   // Add imported documents to the project, keeping the links between them
   const handleImportDocumentsWithSync = useCallback(async (states: DocumentEditorState[]) => {
     const currentProject = projectRef.current;
-    if (!currentProject) return;
+    if (!currentProject) return [];
 
     try {
       setIsSaving(true);
@@ -407,12 +407,14 @@ export function useProjectSync({ projectId }: UseProjectSyncOptions): UseProject
           ? { ...prev, documents: [...prev.documents, ...adopted.map((state) => state.document)] }
           : null
       );
+      return adopted.map((state) => state.document.id);
     } catch (err) {
       setError(
         `インポートを完了できませんでした。途中まで追加されている場合があります。ページを再読み込みして確認してください${
           err instanceof ApiError ? `（${err.message}）` : ''
         }`
       );
+      return [];
     } finally {
       setIsSaving(false);
     }

@@ -1,8 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
-  sampleValue,
   violates,
   type Fix,
   type Hole,
@@ -11,16 +10,16 @@ import {
   type SourceRef,
   type SpecModel,
   type SpecPath,
-  type Step,
 } from '@specforge/spec-runtime';
 
 import { HoleCard } from './HoleCard';
-import { describeOrigin, STATION_LABELS, STATUS_LABELS } from './labels';
+import { STATION_LABELS, STATUS_LABELS } from './labels';
+import { isOpen, usePlayback } from './playback';
+import { sampleValues } from './sample-values';
 import { isFieldVisible, ScreenStage } from './ScreenStage';
+import { StepDetail } from './StepDetail';
+import { describeWritten, WrittenNotice, type Written } from './WrittenNotice';
 import styles from './RunView.module.css';
-
-/** Pause between steps, long enough to follow the run by eye. */
-const STEP_DELAY = 280;
 
 interface RunViewProps {
   model: SpecModel;
@@ -31,20 +30,6 @@ interface RunViewProps {
   onOpenSource: (source: SourceRef) => void;
   onOpenEditor: () => void;
   onOpenMap: () => void;
-}
-
-function sampleValues(screen: ScreenModel): Record<string, string> {
-  return Object.fromEntries(
-    screen.fields
-      .filter((field) => field.editable)
-      .map((field) => [
-        field.key,
-        sampleValue(
-          field,
-          screen.constraints.filter((item) => item.fieldKey === field.key).map((item) => item.rule)
-        ),
-      ])
-  );
 }
 
 function brokenFieldsOf(screen: ScreenModel, values: Record<string, string>): Set<string> {
@@ -59,8 +44,6 @@ function brokenFieldsOf(screen: ScreenModel, values: Record<string, string>): Se
       .map((constraint) => constraint.fieldKey)
   );
 }
-
-const isOpen = (step: Step) => step.hole !== undefined && step.hole.waivedReason === undefined;
 
 /** Operate the specified screen and watch the design documents carry the run, or fail to. */
 export function RunView({
@@ -82,35 +65,23 @@ export function RunView({
 
   const [inputs, setInputs] = useState<Record<string, Record<string, string>>>({});
   const [brokenFields, setBrokenFields] = useState<Set<string>>(new Set());
-  const [cursor, setCursor] = useState(1);
-  const [undo, setUndo] = useState<{ text: string; run: () => void }>();
+  const [undo, setUndo] = useState<Written>();
 
   const values = useMemo(
     () => (screen ? (inputs[screen.id] ?? sampleValues(screen)) : {}),
     [inputs, screen]
   );
 
-  const steps = path?.steps ?? [];
-  const stopIndex = steps.findIndex(isOpen);
-  const end = stopIndex < 0 ? steps.length : stopIndex + 1;
-  const shownCount = Math.min(cursor, end);
-  const isRunning = shownCount < end;
-
-  useEffect(() => {
-    if (!isRunning) return;
-    const isInstant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = setTimeout(() => setCursor(shownCount + 1), isInstant ? 0 : STEP_DELAY);
-    return () => clearTimeout(timer);
-  }, [isRunning, shownCount]);
+  const { shown, isRunning, stopIndex, restart } = usePlayback(path?.steps ?? []);
 
   const start = useCallback(
     (next: SpecPath, broken: Set<string> = new Set()) => {
-      setCursor(1);
+      restart();
       setBrokenFields(broken);
       setUndo(undefined);
       onSelectPath(next.id);
     },
-    [onSelectPath]
+    [onSelectPath, restart]
   );
 
   if (!path || !screen || !event) {
@@ -148,7 +119,6 @@ export function RunView({
     if (first) start(first);
   };
 
-  const shown = steps.slice(0, shownCount);
   const nextScreenId = isRunning ? undefined : shown.at(-1)?.nextScreenId;
   const nextBlocked =
     model.paths.slice(model.paths.indexOf(path) + 1).find((item) => item.status === 'blocked') ??
@@ -228,21 +198,7 @@ export function RunView({
           </fieldset>
         </header>
 
-        {undo && (
-          <p className={styles.written} role="status">
-            {undo.text}
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                undo.run();
-                setUndo(undefined);
-              }}
-            >
-              元に戻す
-            </button>
-          </p>
-        )}
+        <WrittenNotice written={undo} onUndone={() => setUndo(undefined)} />
 
         <ol className={styles.steps}>
           {shown.map((step, index) => (
@@ -263,7 +219,7 @@ export function RunView({
                   onOpenSource={onOpenSource}
                   onAnswer={(fix, answers) =>
                     setUndo({
-                      text: `「${fix.documentTitle}」に書き込みました。`,
+                      text: describeWritten(fix),
                       run: onAnswer(fix, answers),
                     })
                   }
@@ -309,53 +265,6 @@ export function RunView({
           </div>
         )}
       </section>
-    </div>
-  );
-}
-
-function StepDetail({
-  step,
-  values,
-  onOpenSource,
-}: {
-  step: Step;
-  values: Record<string, string>;
-  onOpenSource: (source: SourceRef) => void;
-}) {
-  const flows = step.change?.columns ?? step.flows ?? [];
-  return (
-    <div className={styles.step}>
-      <p className={styles.stepTitle}>
-        {step.title}
-        {step.inferred && (
-          <span
-            className={styles.inferred}
-            title="設計書に明記されていないため、文言から推測した対応です"
-          >
-            推測
-          </span>
-        )}
-        {step.source && (
-          <button type="button" className="link" onClick={() => onOpenSource(step.source!)}>
-            設計書で見る
-          </button>
-        )}
-      </p>
-      {step.message ? (
-        <p className={styles.quote}>「{step.message.text}」</p>
-      ) : (
-        step.detail && <p className={styles.detail}>{step.detail}</p>
-      )}
-      {flows.length > 0 && (
-        <dl className={styles.flows}>
-          {flows.map((flow) => (
-            <div key={flow.key}>
-              <dt>{flow.key}</dt>
-              <dd>{describeOrigin(flow.origin, values)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
     </div>
   );
 }

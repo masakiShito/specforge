@@ -1,0 +1,161 @@
+.goal {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px 32px;
+  max-width: 1320px;
+  padding: 18px 20px;
+  margin: 0 auto 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.goal h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.goal p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.goal h3 {
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.goal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.goal ul + h3 {
+  margin-top: 12px;
+}
+
+.goal li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.goal li i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--go);
+  border-radius: 50%;
+}
+
+.goal li span {
+  color: var(--go);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.goal [data-status='blocked'] i {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 2px;
+  margin: 1px;
+  background: var(--stop);
+  transform: rotate(45deg);
+}
+
+.goal [data-status='blocked'] span {
+  color: var(--stop);
+}
+
+.goal [data-status='waiting'] i {
+  border: 2px solid var(--line-strong);
+}
+
+.goal [data-status='waived'] i {
+  border-color: var(--caution-line);
+}
+
+.goal [data-status='waiting'] span,
+.goal [data-status='waived'] span {
+  color: var(--ink-3);
+}
+
+.replay {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.replay :disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.unspecified {
+  padding: 24px;
+}
+
+.unspecified h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.unspecified p,
+.waiting p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.waiting {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.plays {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 20px;
+  border: 0;
+}
+
+.plays legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.plays [data-status='waiting'] i {
+  background: var(--line-strong);
+}
+
+@media (max-width: 860px) {
+  .goal {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 14px;
+  }
+}

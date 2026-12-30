@@ -4,12 +4,14 @@ import { apiSpecPreset } from '../presets/api-spec';
 import { businessRulePreset } from '../presets/business-rule';
 import { erSpecPreset } from '../presets/er-spec';
 import { screenSpecPreset } from '../presets/screen-spec';
+import { useCasePreset } from '../presets/use-case';
 
 export const documentPresets: Record<DocumentKind, Document> = {
   'screen-spec': screenSpecPreset,
   'api-spec': apiSpecPreset,
   'er-spec': erSpecPreset,
   'business-rule': businessRulePreset,
+  'use-case': useCasePreset,
 };
 
 /**

@@ -12,7 +12,7 @@ type Content = Record<string, unknown>;
  *
  * These numbers describe the old templates. Do not update them.
  */
-const LEGACY_POSITIONS: Record<DocumentKind, Record<string, number>> = {
+const LEGACY_POSITIONS: Partial<Record<DocumentKind, Record<string, number>>> = {
   'screen-spec': {
     'overview/purpose': 2,
     'usage-scenario/main-scenario': 4,

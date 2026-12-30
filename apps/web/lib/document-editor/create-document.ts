@@ -1,7 +1,13 @@
 import type { Document, DocumentKind } from '@specforge/document-schema';
 import { instantiateDocument } from '@specforge/document-schema';
 
-/** Kinds available for document creation */
+import {
+  createDocumentState,
+  type DocumentEditorState,
+  type FieldValue,
+} from './create-document-state';
+
+/** Kinds offered in the document list. Use cases have a view of their own. */
 export const creatableKinds: { kind: DocumentKind; label: string }[] = [
   { kind: 'screen-spec', label: '画面仕様書' },
   { kind: 'api-spec', label: 'API仕様書' },
@@ -21,6 +27,7 @@ const DEFAULT_TITLES: Record<string, string> = {
   'api-spec': '新しいAPI仕様書',
   'er-spec': '新しいER設計書',
   'business-rule': '新しい業務ルール',
+  'use-case': '新しいユースケース',
 };
 
 function slugify(input: string): string {
@@ -70,4 +77,18 @@ export function createDocument(
   doc.required = true;
 
   return doc;
+}
+
+/** A new document with some values filled in, keyed by "sectionKey/fieldKey". */
+export function createFilledDocument(
+  kind: DocumentKind,
+  existingDocs: Document[],
+  title: string,
+  values: Record<string, unknown>
+): DocumentEditorState {
+  const state = createDocumentState(createDocument(kind, existingDocs, title));
+  for (const [key, value] of Object.entries(values)) {
+    state.fieldValues[`${state.document.id}/${key}`] = value as FieldValue;
+  }
+  return state;
 }
