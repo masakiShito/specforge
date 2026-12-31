@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ProtectedRoute, UserMenu } from '../../components/auth';
 import { Dialog } from '../../components/common/Dialog';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { PageTitle } from '../../components/common/PageTitle';
 import {
   ApiError,
   createApiKey,
@@ -26,7 +26,6 @@ const formatDate = (value: string) =>
   new Date(value).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
 
 function ConnectContent() {
-  usePageTitle('AIツールとつなぐ');
   const [keys, setKeys] = useState<ApiKey[]>();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -70,6 +69,7 @@ function ConnectContent() {
 
   return (
     <>
+      <PageTitle title="AIツールとつなぐ" />
       <header className={shared.header}>
         <Link href="/projects" className="btn btn-quiet">
           プロジェクト一覧

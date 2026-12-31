@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { Providers } from '../components/providers';
 
+/** No title here: each page names the tab with PageTitle. */
 export const metadata: Metadata = {
   applicationName: 'SpecForge',
-  title: 'SpecForge',
   description: '設計書を試運転して、書かれていないことを見つける',
 };
 

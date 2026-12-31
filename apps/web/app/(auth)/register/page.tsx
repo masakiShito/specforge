@@ -3,13 +3,12 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { PageTitle } from '../../../components/common/PageTitle';
 
-import { usePageTitle } from '../../../hooks/usePageTitle';
 import { useAuth } from '../../../lib/auth';
 import styles from '../auth.module.css';
 
 export default function RegisterPage() {
-  usePageTitle('新規登録');
   const router = useRouter();
   const { register, isLoading, error, clearError } = useAuth();
 
@@ -57,6 +56,7 @@ export default function RegisterPage() {
 
   return (
     <>
+      <PageTitle title="新規登録" />
       <h1>新規登録</h1>
       {displayError && (
         <p className={styles.error} role="alert">
