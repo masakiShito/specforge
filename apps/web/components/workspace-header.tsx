@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { Brand } from './brand/Brand';
 import { EditableTitle } from './common/EditableTitle';
 import styles from './workspace.module.css';
 
@@ -42,7 +43,9 @@ export function WorkspaceHeader({
   return (
     <header className={styles.header}>
       <div className={styles.identity}>
-        <span className={styles.brand}>SpecForge</span>
+        <span className={styles.brand}>
+          <Brand />
+        </span>
         <EditableTitle as="h1" label="プロジェクト名" value={title} onChange={onRename} />
       </div>
 

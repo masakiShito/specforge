@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ProtectedRoute, UserMenu } from '../../components/auth';
 import { Dialog } from '../../components/common/Dialog';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import {
   ApiError,
   createApiKey,
@@ -25,6 +26,7 @@ const formatDate = (value: string) =>
   new Date(value).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
 
 function ConnectContent() {
+  usePageTitle('AIツールとつなぐ');
   const [keys, setKeys] = useState<ApiKey[]>();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');

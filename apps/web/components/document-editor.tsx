@@ -15,6 +15,7 @@ import {
 } from '@specforge/spec-runtime';
 
 import type { ProjectStore } from '../hooks/project-store';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { createDocumentState, type FieldValue } from '../lib/document-editor/create-document-state';
 import { createFilledDocument, creatableKinds } from '../lib/document-editor/create-document';
 import { collectValidationItems } from '../lib/validation/collect-validation-items';
@@ -69,6 +70,7 @@ interface DocumentEditorProps {
 
 export function DocumentEditor({ store, headerEnd }: DocumentEditorProps) {
   const { project, documentStates, setFieldValue, importDocuments, deleteDocument } = store;
+  usePageTitle(project.title);
   const [view, setView] = useState<View>('home');
   const [selectedDocumentId, setSelectedDocumentId] = useState(project.documents[0]?.id ?? '');
   const [selectedSectionIdByDocument, setSelectedSectionIdByDocument] = useState<

@@ -25,9 +25,7 @@
 }
 
 .brand {
-  color: var(--ink-3);
   font-size: 0.8rem;
-  font-weight: 700;
 }
 
 .views {

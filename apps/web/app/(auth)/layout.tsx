@@ -1,12 +1,15 @@
 import Link from 'next/link';
 
+import { Brand } from '../../components/brand/Brand';
 import styles from './auth.module.css';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className={styles.page}>
       <section className={styles.pitch}>
-        <p className={styles.brand}>SpecForge</p>
+        <p className={styles.brand}>
+          <Brand size={32} />
+        </p>
         <h2>
           設計書を走らせると、
           <br />
