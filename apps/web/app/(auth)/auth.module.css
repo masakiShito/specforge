@@ -10,8 +10,7 @@
 
 .brand {
   margin: 0 0 24px;
-  color: var(--ink-3);
-  font-weight: 700;
+  font-size: 1.15rem;
 }
 
 .pitch h2 {
@@ -25,7 +24,7 @@
   color: var(--ink-2);
 }
 
-.pitch svg {
+.pitch > svg {
   display: block;
   width: 100%;
   margin: 28px 0;

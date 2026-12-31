@@ -1,0 +1,11 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.brand svg {
+  flex: none;
+}

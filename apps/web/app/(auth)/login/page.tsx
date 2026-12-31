@@ -4,10 +4,12 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+import { usePageTitle } from '../../../hooks/usePageTitle';
 import { useAuth } from '../../../lib/auth';
 import styles from '../auth.module.css';
 
 export default function LoginPage() {
+  usePageTitle('ログイン');
   const router = useRouter();
   const { login, isLoading, error, clearError } = useAuth();
 

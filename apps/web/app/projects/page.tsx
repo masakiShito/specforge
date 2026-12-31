@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { ProtectedRoute, UserMenu } from '../../components/auth';
+import { Brand } from '../../components/brand/Brand';
 import { Dialog } from '../../components/common/Dialog';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
 import {
@@ -14,6 +15,7 @@ import {
   ApiError,
   type ApiProjectListItem,
 } from '../../lib/api';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import styles from './projects.module.css';
 
 /** Titles are often Japanese and leave nothing to build a key from, so always add a unique end. */
@@ -27,6 +29,7 @@ function createKey(title: string): string {
 }
 
 function ProjectsListContent() {
+  usePageTitle('プロジェクト');
   const router = useRouter();
   const [projects, setProjects] = useState<ApiProjectListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -103,7 +106,7 @@ function ProjectsListContent() {
   return (
     <>
       <header className={styles.header}>
-        <span>SpecForge</span>
+        <Brand size={24} />
         <UserMenu />
       </header>
       <main className={styles.main}>
