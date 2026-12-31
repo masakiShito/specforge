@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from ..db import get_db
 from ..models import User
 from ..repositories import UserRepository
 from .jwt import create_access_token, create_refresh_token, verify_token
+from .login_limit import LoginLimit
 from .password import hash_password, verify_password
 from .dependencies import get_current_active_user
 
@@ -112,6 +113,7 @@ async def register(
 
 @router.post("/login", response_model=TokenResponse)
 async def login(
+    request: Request,
     credentials: UserLogin,
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
@@ -119,7 +121,11 @@ async def login(
     Login with email and password.
 
     Returns access and refresh tokens if credentials are valid.
+    Refused for a while after too many failures.
     """
+    limit = LoginLimit(db, credentials.email, request.client.host if request.client else "")
+    await limit.check()
+
     repo = UserRepository(db)
 
     # Find user by email
@@ -136,6 +142,8 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
+
+    await limit.clear()
 
     # Check if user is active
     if not user.is_active:
