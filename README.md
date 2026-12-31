@@ -97,6 +97,23 @@ pnpm docker:up
 - API health: http://localhost:8000/health
 - PostgreSQL: `localhost:5432`
 
+### メールの設定（パスワードの再設定）
+
+ログイン画面の「パスワードを忘れたとき」から、再設定のリンクをメールで送ります。
+何も設定しなければメールは送らず、`docker compose logs api` に内容を出します。
+
+実際に送るには `.env` に書いて起動し直します。SMTPで送れるサービスならどれでも使えます。ロリポップの場合:
+
+```bash
+SMTP_HOST=smtp.lolipop.jp
+SMTP_PORT=465
+SMTP_USER=noreply@example.com          # 作成したメールアドレス
+SMTP_PASSWORD='メールアドレスのパスワード'
+WEB_URL=http://localhost:3000          # 利用者が開くSpecForgeのアドレス
+```
+
+`.env` はGitに入れないでください。
+
 ### 停止
 
 ```bash

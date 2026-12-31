@@ -37,7 +37,8 @@ async function handleResponse<T>(response: Response): Promise<T> {
     }
     throw new AuthApiError(errorMessage, response.status);
   }
-  return response.json();
+  // Answers without content have no JSON to read.
+  return response.status === 204 ? (undefined as T) : response.json();
 }
 
 /**
@@ -120,6 +121,32 @@ export async function changePassword(
   });
 
   return handleResponse<{ message: string }>(response);
+}
+
+/**
+ * Ask for a link to set a new password. Succeeds whether or not the address has an account.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/password-reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+
+  await handleResponse<null>(response);
+}
+
+/**
+ * Set a new password with the token from the mailed link
+ */
+export async function confirmPasswordReset(token: string, newPassword: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/password-reset/confirm`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+
+  await handleResponse<void>(response);
 }
 
 export { AuthApiError };

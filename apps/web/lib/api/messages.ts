@@ -4,6 +4,10 @@ const MESSAGES: [RegExp, string][] = [
     /^Too many failed logins/,
     'ログインの失敗が続いたため、一時的に止めています。15分ほど待ってからやり直してください',
   ],
+  [
+    /^Invalid or expired reset link/,
+    'このリンクは使えません。期限が切れたか、すでに使われています。もう一度申し込んでください',
+  ],
   [/^Email already registered/, 'このメールアドレスはすでに登録されています'],
   [/^User (account is|not found or) disabled/, 'このアカウントは利用できません'],
   [/^Invalid current password/, '現在のパスワードが違います'],

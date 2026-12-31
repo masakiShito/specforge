@@ -45,6 +45,10 @@ class LoginAttemptRepository:
         """Delete the attempts on an account from one address."""
         await self._delete_where(LoginAttempt.email == email, LoginAttempt.client == client)
 
+    async def delete_for_account(self, email: str) -> None:
+        """Delete the attempts on an account from every address."""
+        await self._delete_where(LoginAttempt.email == email)
+
     async def delete_before(self, time: datetime) -> None:
         """Delete the attempts made before a time, on any account."""
         await self._delete_where(LoginAttempt.created_at < time)

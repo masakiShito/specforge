@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db import get_db
 from ..models import User
 from ..repositories import UserRepository
-from .jwt import create_access_token, create_refresh_token, verify_token
+from .jwt import verify_token
 from .login_limit import LoginLimit
 from .password import hash_password, verify_password
 from .dependencies import get_current_active_user
+from .sessions import create_session, is_current
 
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -153,9 +154,7 @@ async def login(
         )
 
     # Create tokens
-    token_data = {"sub": user.id, "email": user.email}
-    access_token = create_access_token(token_data)
-    refresh_token = create_refresh_token(token_data)
+    access_token, refresh_token = create_session(user)
 
     return TokenResponse(
         access_token=access_token,
@@ -191,16 +190,14 @@ async def refresh_token(
     # Verify user still exists and is active
     repo = UserRepository(db)
     user = await repo.get_by_id(user_id)
-    if not user or not user.is_active:
+    if not user or not user.is_active or not is_current(payload, user):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or disabled",
         )
 
     # Create new tokens
-    new_token_data = {"sub": user.id, "email": user.email}
-    access_token = create_access_token(new_token_data)
-    refresh_token = create_refresh_token(new_token_data)
+    access_token, refresh_token = create_session(user)
 
     return TokenResponse(
         access_token=access_token,
@@ -256,7 +253,7 @@ async def change_password(
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
     """
-    Change current user's password.
+    Change current user's password. Signs the account out everywhere.
     """
     # Verify current password
     if not verify_password(password_data.current_password, current_user.hashed_password):
