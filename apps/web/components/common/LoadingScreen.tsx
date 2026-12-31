@@ -1,3 +1,5 @@
+import { PageTitle } from './PageTitle';
+
 export function LoadingScreen({ label = '読み込み中…' }: { label?: string }) {
   return (
     <div
@@ -12,6 +14,7 @@ export function LoadingScreen({ label = '読み込み中…' }: { label?: string
         fontSize: '0.875rem',
       }}
     >
+      <PageTitle />
       <span
         aria-hidden="true"
         style={{

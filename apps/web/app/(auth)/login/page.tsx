@@ -3,13 +3,12 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { PageTitle } from '../../../components/common/PageTitle';
 
-import { usePageTitle } from '../../../hooks/usePageTitle';
 import { useAuth } from '../../../lib/auth';
 import styles from '../auth.module.css';
 
 export default function LoginPage() {
-  usePageTitle('ログイン');
   const router = useRouter();
   const { login, isLoading, error, clearError } = useAuth();
 
@@ -44,6 +43,7 @@ export default function LoginPage() {
 
   return (
     <>
+      <PageTitle title="ログイン" />
       <h1>ログイン</h1>
       {displayError && (
         <p className={styles.error} role="alert">

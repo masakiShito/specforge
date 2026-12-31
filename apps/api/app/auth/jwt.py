@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from jose import JWTError, jwt
+import jwt
 
 
 _secret_key_cache: str | None = None
@@ -139,5 +139,5 @@ def verify_token(token: str, token_type: str = "access") -> dict[str, Any] | Non
             return None
 
         return payload
-    except JWTError:
+    except jwt.InvalidTokenError:
         return None
