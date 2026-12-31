@@ -10,6 +10,7 @@ from ..db import get_db
 from ..models import User
 from ..repositories.user_repository import UserRepository
 from .jwt import verify_token
+from .sessions import is_current
 
 
 # HTTP Bearer security scheme
@@ -52,7 +53,7 @@ async def get_current_user(
     repo = UserRepository(db)
     user = await repo.get_by_id(user_id)
 
-    if user is None:
+    if user is None or not is_current(payload, user):
         raise credentials_exception
 
     return user
@@ -110,4 +111,5 @@ async def get_optional_user(
         return None
 
     repo = UserRepository(db)
-    return await repo.get_by_id(user_id)
+    user = await repo.get_by_id(user_id)
+    return user if user is not None and is_current(payload, user) else None

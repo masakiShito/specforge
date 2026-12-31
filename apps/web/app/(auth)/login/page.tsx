@@ -78,6 +78,9 @@ export default function LoginPage() {
         </button>
       </form>
       <p className={styles.alternative}>
+        <Link href="/forgot-password">パスワードを忘れたとき</Link>
+      </p>
+      <p className={styles.alternative}>
         はじめての方は<Link href="/register">新規登録</Link>
       </p>
     </>

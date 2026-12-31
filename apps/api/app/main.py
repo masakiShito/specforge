@@ -17,6 +17,7 @@ from .db import get_db, init_db, close_db
 from .models import Document, Project, User
 from .repositories import ProjectRepository, DocumentRepository
 from .auth.api_keys import get_project_user, router as api_key_router
+from .auth.password_reset import router as password_reset_router
 from .auth.routes import router as auth_router
 
 
@@ -99,6 +100,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(auth_router)
+app.include_router(password_reset_router)
 app.include_router(api_key_router)
 
 
