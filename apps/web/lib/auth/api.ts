@@ -2,10 +2,9 @@
  * Authentication API client
  */
 
+import { API_BASE_URL } from '../api/base-url';
 import { translateApiMessage } from '../api/messages';
 import type { AuthTokens, LoginCredentials, RegisterData, User } from './types';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 class AuthApiError extends Error {
   status: number;
@@ -54,6 +53,14 @@ export async function register(data: RegisterData): Promise<User> {
   });
 
   return handleResponse<User>(response);
+}
+
+/**
+ * Whether registering needs an invite code
+ */
+export async function isInviteRequired(): Promise<boolean> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/registration`);
+  return (await handleResponse<{ invite_required: boolean }>(response)).invite_required;
 }
 
 /**

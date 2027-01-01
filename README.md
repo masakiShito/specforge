@@ -114,11 +114,19 @@ WEB_URL=http://localhost:3000          # 利用者が開くSpecForgeのアドレ
 
 `.env` はGitに入れないでください。
 
+### 登録できる人を限る
+
+`INVITE_CODE` を決めると、新規登録に招待コードが要るようになります。何も設定しなければ、誰でも登録できます。
+
 ### 停止
 
 ```bash
 docker compose down
 ```
+
+## 公開
+
+VercelとNeonを使い、無料で公開できます。手順は [docs/deploy.md](docs/deploy.md) にあります。
 
 ## 開発方針
 1. apps と packages の責務を混ぜない
@@ -157,6 +165,7 @@ pnpm format:check
 - Docs Index: `docs/README.md`
 - Product Vision: `docs/product/vision.md`
 - Product Quality Principles: `docs/product/quality-principles.md`
+- Deploy: `docs/deploy.md`
 - User Guide: `docs/product/user-guide.md`
 - Architecture Structure: `docs/architecture/repository-structure.md`
 - Architecture Principles: `docs/architecture/architecture-principles.md`

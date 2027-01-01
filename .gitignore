@@ -44,3 +44,6 @@ __pycache__/
 # Playwright
 test-results/
 playwright-report/
+
+# Vercel CLI
+.vercel/

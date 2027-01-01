@@ -8,6 +8,7 @@ const MESSAGES: [RegExp, string][] = [
     /^Invalid or expired reset link/,
     'このリンクは使えません。期限が切れたか、すでに使われています。もう一度申し込んでください',
   ],
+  [/^Invalid invite code/, '招待コードが違います。受け取ったものを確かめてください'],
   [/^Email already registered/, 'このメールアドレスはすでに登録されています'],
   [/^User (account is|not found or) disabled/, 'このアカウントは利用できません'],
   [/^Invalid current password/, '現在のパスワードが違います'],

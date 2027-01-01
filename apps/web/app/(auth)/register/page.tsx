@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PageTitle } from '../../../components/common/PageTitle';
 
-import { useAuth } from '../../../lib/auth';
+import { isInviteRequired, useAuth } from '../../../lib/auth';
 import styles from '../auth.module.css';
 
 export default function RegisterPage() {
@@ -16,7 +16,14 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [needsInvite, setNeedsInvite] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // If this fails, so will registering, and that says why.
+    isInviteRequired().then(setNeedsInvite, () => undefined);
+  }, []);
 
   const validateEmail = (email: string): boolean => {
     // Check for basic email format with a period in domain
@@ -45,7 +52,7 @@ export default function RegisterPage() {
     }
 
     try {
-      await register({ email, password, name });
+      await register({ email, password, name, invite_code: inviteCode });
       router.push('/');
     } catch {
       // Error is handled by auth context
@@ -64,6 +71,19 @@ export default function RegisterPage() {
         </p>
       )}
       <form onSubmit={handleSubmit}>
+        {needsInvite && (
+          <label>
+            招待コード
+            <input
+              className="input"
+              type="text"
+              autoComplete="off"
+              required
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
+            />
+          </label>
+        )}
         <label>
           名前
           <input

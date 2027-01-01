@@ -11,6 +11,8 @@ SpecForge の設計思想と実装方針を明文化するドキュメント群�
   - 使い方。試運転と路線図の見方
 - `product/phase2-completion.md`
   - Phase2 完了条件（Must / Should / Phase3）
+- `deploy.md`
+  - VercelとNeonを使って無料で公開する手順
 - `architecture/repository-structure.md`
   - monorepo 構成と各ディレクトリ責務
 - `architecture/architecture-principles.md`
