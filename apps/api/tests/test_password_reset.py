@@ -13,6 +13,11 @@ OLD = {"email": EMAIL, "password": "correct-horse-1"}
 NEW = {"email": EMAIL, "password": "battery-staple-2"}
 
 
+@pytest.fixture(autouse=True)
+def no_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(password_reset, "ANSWER_SECONDS", 0)
+
+
 @pytest.fixture
 def mails(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
     """The mails sent, as address and body."""

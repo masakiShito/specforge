@@ -1,5 +1,7 @@
 """Authentication routes for SpecForge API."""
 
+import os
+import secrets
 from typing import Annotated
 from uuid import uuid4
 
@@ -8,6 +10,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
+from ..hosting import client_address
 from ..models import User
 from ..repositories import UserRepository
 from .jwt import verify_token
@@ -29,6 +32,12 @@ class UserRegister(BaseModel):
     email: EmailStr = Field(..., description="User email address")
     password: str = Field(..., min_length=8, description="User password (min 8 characters)")
     name: str = Field(..., min_length=1, max_length=100, description="User display name")
+    invite_code: str = Field(default="", description="Needed when INVITE_CODE is set")
+
+
+class RegistrationInfo(BaseModel):
+    """Response model for how to register."""
+    invite_required: bool = Field(..., description="Whether an invite code is needed")
 
 
 class UserLogin(BaseModel):
@@ -75,6 +84,17 @@ class MessageResponse(BaseModel):
 # Routes
 # ---------------------------------------------------------------------------
 
+def get_invite_code() -> str:
+    """The code that lets people register. Empty when anyone may."""
+    return os.getenv("INVITE_CODE", "").strip()
+
+
+@router.get("/registration", response_model=RegistrationInfo)
+async def registration_info() -> RegistrationInfo:
+    """Tell the registration form whether to ask for an invite code."""
+    return RegistrationInfo(invite_required=bool(get_invite_code()))
+
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     user_data: UserRegister,
@@ -86,6 +106,16 @@ async def register(
     Creates a new user account with the provided email, password, and name.
     Returns the created user data.
     """
+    # First, so that only invited people can learn which addresses have an account.
+    invite_code = get_invite_code()
+    if invite_code and not secrets.compare_digest(
+        user_data.invite_code.strip().encode(), invite_code.encode()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid invite code",
+        )
+
     repo = UserRepository(db)
 
     # Check if email already exists
@@ -124,7 +154,7 @@ async def login(
     Returns access and refresh tokens if credentials are valid.
     Refused for a while after too many failures.
     """
-    limit = LoginLimit(db, credentials.email, request.client.host if request.client else "")
+    limit = LoginLimit(db, credentials.email, client_address(request))
     await limit.check()
 
     repo = UserRepository(db)

@@ -1,15 +1,16 @@
 """Setting a new password by a link sent to the account's address."""
 
+import asyncio
 import hashlib
-import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
+from ..hosting import web_address
 from ..mail import send_mail
 from ..models import PasswordReset
 from ..repositories import LoginAttemptRepository, PasswordResetRepository, UserRepository
@@ -18,6 +19,8 @@ from .password import hash_password
 LIFETIME = timedelta(hours=1)
 # Within one lifetime, so that nobody can fill someone else's mailbox.
 MAX_LINKS = 3
+# Every answer takes at least this long, about what sending takes.
+ANSWER_SECONDS = 3.0
 
 SUBJECT = "パスワードの再設定"
 BODY = """\
@@ -51,18 +54,26 @@ def hash_token(token: str) -> str:
 
 def reset_link(token: str) -> str:
     """The token goes after '#', which browsers do not send to any server."""
-    web_url = os.getenv("WEB_URL") or "http://localhost:3000"
-    return f"{web_url.rstrip('/')}/reset-password#{token}"
+    return f"{web_address()}/reset-password#{token}"
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
 async def request_reset(
     data: ResetRequest,
-    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Send a reset link, if the address has an account. The answer does not tell."""
-    user = await UserRepository(db).get_by_email(data.email)
+    """
+    Send a reset link, if the address has an account.
+
+    Neither the answer nor the time it takes tells whether it has. The mail goes out
+    before the answer, because Vercel may pause the function right after it.
+    """
+    await asyncio.gather(send_link(data.email, db), asyncio.sleep(ANSWER_SECONDS))
+
+
+async def send_link(email: str, db: AsyncSession) -> None:
+    """Mail a new link to the account with this address, unless it has had enough."""
+    user = await UserRepository(db).get_by_email(email)
     if user is None or not user.is_active:
         return
 
@@ -77,7 +88,7 @@ async def request_reset(
     )
     # The link has to work by the time the mail arrives.
     await db.commit()
-    background.add_task(send_mail, user.email, SUBJECT, BODY.format(link=reset_link(token)))
+    await asyncio.to_thread(send_mail, user.email, SUBJECT, BODY.format(link=reset_link(token)))
 
 
 @router.post("/confirm", status_code=status.HTTP_204_NO_CONTENT)

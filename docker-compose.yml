@@ -40,6 +40,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-specforge}
       DATABASE_URL: ${DATABASE_URL:-postgresql://specforge:specforge@db:5432/specforge}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-specforge-docker-dev-secret-key-32chars}
+      # When set, only people who know this code can register
+      INVITE_CODE: ${INVITE_CODE:-}
       # Where links in mails lead
       WEB_URL: ${WEB_URL:-http://localhost:3000}
       # Without SMTP_HOST, mails are printed in the log of this service

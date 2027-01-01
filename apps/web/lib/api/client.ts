@@ -5,9 +5,8 @@
 
 import { refreshToken } from '../auth/api';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '../auth/storage';
+import { API_BASE_URL } from './base-url';
 import { translateApiMessage } from './messages';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 /**
  * Custom API error class with status code and optional error code

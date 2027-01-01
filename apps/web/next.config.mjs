@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  // Vercel packs the app in its own way, and serves the API at the same address.
+  ...(process.env.VERCEL ? { env: { NEXT_PUBLIC_API_URL: '' } } : { output: 'standalone' }),
   transpilePackages: [
     '@specforge/document-schema',
     '@specforge/lint-rules',

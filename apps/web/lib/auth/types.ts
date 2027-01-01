@@ -24,6 +24,7 @@ export interface RegisterData {
   email: string;
   password: string;
   name: string;
+  invite_code?: string;
 }
 
 export interface AuthState {

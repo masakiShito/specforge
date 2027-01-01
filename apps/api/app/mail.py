@@ -14,7 +14,7 @@ TIMEOUT_SECONDS = 20
 
 def send_mail(to: str, subject: str, body: str) -> None:
     """
-    Send a plain text mail. Meant to run after the response, so failures are logged.
+    Send a plain text mail. Failures are logged, not raised.
 
     Without SMTP_HOST the mail is printed instead, so that development needs no
     mail server.
