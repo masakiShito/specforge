@@ -1,5 +1,5 @@
 /**
- * Authentication types for SpecForge
+ * Authentication types for Haltrail
  */
 
 export interface User {

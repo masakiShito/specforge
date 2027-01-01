@@ -7,7 +7,7 @@ import {
   type ScreenModel,
   type Step,
   type ValueFlow,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import { describeOrigin, readableValues } from './labels';
 import styles from './ScreenStage.module.css';

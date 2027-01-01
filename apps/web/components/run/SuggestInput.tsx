@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
-import type { Suggestion } from '@specforge/spec-runtime';
+import type { Suggestion } from '@haltrail/spec-runtime';
 
 import styles from './SuggestInput.module.css';
 

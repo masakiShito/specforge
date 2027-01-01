@@ -1,4 +1,4 @@
-"""SpecForge API - Schema-driven design document editor backend."""
+"""Haltrail API - Schema-driven design document editor backend."""
 
 import hashlib
 import json
@@ -58,7 +58,7 @@ settings = Settings()
 async def lifespan(app: FastAPI):
     """Application lifespan handler for startup/shutdown events."""
     # Startup
-    print("SpecForge API starting up...")
+    print("Haltrail API starting up...")
     try:
         await init_db()
         print("Database initialized successfully")
@@ -67,7 +67,7 @@ async def lifespan(app: FastAPI):
         print("Running without database persistence")
     yield
     # Shutdown
-    print("SpecForge API shutting down...")
+    print("Haltrail API shutting down...")
     await close_db()
 
 
@@ -76,8 +76,8 @@ async def lifespan(app: FastAPI):
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="SpecForge API",
-    description="API for SpecForge - Schema-driven design document editor",
+    title="Haltrail API",
+    description="API for Haltrail - Schema-driven design document editor",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -358,7 +358,7 @@ async def get_accessible_document(
 @app.get("/", response_model=MessageResponse)
 def read_root() -> MessageResponse:
     """Root endpoint returning API status message."""
-    return MessageResponse(message="SpecForge API is running")
+    return MessageResponse(message="Haltrail API is running")
 
 
 @app.get("/health", response_model=HealthResponse)

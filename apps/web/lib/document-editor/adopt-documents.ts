@@ -3,7 +3,7 @@ import {
   fieldStorageKey,
   instantiateDocument,
   type Document,
-} from '@specforge/document-schema';
+} from '@haltrail/document-schema';
 
 import { isReferenceValue, type ReferenceValue } from '../reference/model';
 import {

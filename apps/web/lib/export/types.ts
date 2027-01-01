@@ -1,4 +1,4 @@
-import type { Project, Document, Field } from '@specforge/document-schema';
+import type { Project, Document, Field } from '@haltrail/document-schema';
 import type {
   DocumentEditorState,
   FieldValue,

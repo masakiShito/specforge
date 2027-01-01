@@ -3,8 +3,8 @@
  * Handles secure storage of authentication tokens
  */
 
-const ACCESS_TOKEN_KEY = 'specforge_access_token';
-const REFRESH_TOKEN_KEY = 'specforge_refresh_token';
+const ACCESS_TOKEN_KEY = 'haltrail_access_token';
+const REFRESH_TOKEN_KEY = 'haltrail_refresh_token';
 
 /**
  * Check if we're running in browser environment

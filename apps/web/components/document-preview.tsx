@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import type { Document, Field, Section } from '@specforge/document-schema';
+import type { Document, Field, Section } from '@haltrail/document-schema';
 import type {
   DocumentEditorState,
   FieldValue,

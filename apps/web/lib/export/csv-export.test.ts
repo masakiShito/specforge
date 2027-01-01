@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { exportTableToCsv, exportMultipleTablesToCsv, generateCsvFilename } from './csv-export';
-import type { Field } from '@specforge/document-schema';
+import type { Field } from '@haltrail/document-schema';
 import type { TableRowValue } from '../document-editor/create-document-state';
 
 describe('exportTableToCsv', () => {

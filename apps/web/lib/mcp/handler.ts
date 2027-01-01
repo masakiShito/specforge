@@ -1,11 +1,11 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
 
-import { ApiRequestError, SpecForgeApi } from './api-client';
-import { createSpecForgeServer } from './server';
+import { ApiRequestError, HaltrailApi } from './api-client';
+import { createHaltrailServer } from './server';
 
 const mcp = createMcpHandler((context) =>
-  createSpecForgeServer(
-    new SpecForgeApi(context.authInfo!.token),
+  createHaltrailServer(
+    new HaltrailApi(context.authInfo!.token),
     context.authInfo!.scopes.includes('write')
   )
 );
@@ -19,9 +19,9 @@ const mcp = createMcpHandler((context) =>
 export async function handleMcpRequest(request: Request): Promise<Response> {
   const key = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!key)
-    return refuse(401, '接続キーがありません。SpecForgeの「AIツールとつなぐ」で発行してください');
+    return refuse(401, '接続キーがありません。Haltrailの「AIツールとつなぐ」で発行してください');
   try {
-    const { can_write: canWrite } = await new SpecForgeApi(key).identify();
+    const { can_write: canWrite } = await new HaltrailApi(key).identify();
     return await mcp.fetch(request, {
       authInfo: {
         token: key,

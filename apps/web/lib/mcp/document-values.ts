@@ -4,7 +4,7 @@ import {
   type Document,
   type DocumentKind,
   type Field,
-} from '@specforge/document-schema';
+} from '@haltrail/document-schema';
 
 import type { DocumentEditorState } from '../document-editor/create-document-state';
 import { isReferenceValue } from '../reference/model';

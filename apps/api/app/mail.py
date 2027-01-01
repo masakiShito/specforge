@@ -27,7 +27,7 @@ def send_mail(to: str, subject: str, body: str) -> None:
     user = os.getenv("SMTP_USER", "")
     sender = os.getenv("MAIL_FROM") or user
     message = EmailMessage()
-    message["From"] = formataddr(("SpecForge", sender))
+    message["From"] = formataddr(("Haltrail", sender))
     message["To"] = to
     message["Subject"] = subject
     message["Date"] = formatdate()

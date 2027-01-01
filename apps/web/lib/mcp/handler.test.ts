@@ -39,7 +39,7 @@ afterEach(async () => {
 async function connect(key: string) {
   const client = new Client({ name: 'test', version: '1' });
   await client.connect(
-    new StreamableHTTPClientTransport(new URL('http://specforge.test/mcp'), {
+    new StreamableHTTPClientTransport(new URL('http://haltrail.test/mcp'), {
       requestInit: { headers: { Authorization: `Bearer ${key}` } },
       fetch: (url, init) => handleMcpRequest(new Request(url, init)),
     })
@@ -61,7 +61,7 @@ async function connect(key: string) {
 describe('MCP connection', () => {
   it('refuses a missing or unknown key', async () => {
     const send = (headers: Record<string, string>) =>
-      handleMcpRequest(new Request('http://specforge.test/mcp', { method: 'POST', headers }));
+      handleMcpRequest(new Request('http://haltrail.test/mcp', { method: 'POST', headers }));
     expect((await send({})).status).toBe(401);
     expect((await send({ Authorization: 'Bearer sfk_unknown' })).status).toBe(401);
   });

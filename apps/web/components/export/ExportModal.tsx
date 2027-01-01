@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { Dialog } from '../common/Dialog';
-import type { Project, Field } from '@specforge/document-schema';
+import type { Project, Field } from '@haltrail/document-schema';
 import type {
   DocumentEditorState,
   TableRowValue,

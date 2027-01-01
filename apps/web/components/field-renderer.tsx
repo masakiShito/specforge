@@ -1,5 +1,5 @@
 import { forwardRef, type CSSProperties, type Ref } from 'react';
-import type { Field, Project } from '@specforge/document-schema';
+import type { Field, Project } from '@haltrail/document-schema';
 
 import type {
   DocumentEditorState,

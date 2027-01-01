@@ -8,7 +8,7 @@ import {
   type OpenQuestion,
   type SourceRef,
   type SpecModel,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import { HoleCard } from '../run/HoleCard';
 import { describeWritten, WrittenNotice, type Written } from '../run/WrittenNotice';

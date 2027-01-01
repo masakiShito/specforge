@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import type { Project } from '@specforge/document-schema';
+import type { Project } from '@haltrail/document-schema';
 
 import type {
   DocumentEditorState,

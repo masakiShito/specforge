@@ -2,9 +2,9 @@
 const nextConfig = {
   output: 'standalone',
   transpilePackages: [
-    '@specforge/document-schema',
-    '@specforge/lint-rules',
-    '@specforge/spec-runtime',
+    '@haltrail/document-schema',
+    '@haltrail/lint-rules',
+    '@haltrail/spec-runtime',
   ],
   // `next dev` only trusts localhost by default, and the API allows both addresses.
   allowedDevOrigins: ['127.0.0.1'],

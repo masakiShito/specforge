@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'SpecForge',
-    short_name: 'SpecForge',
+    name: 'Haltrail',
+    short_name: 'Haltrail',
     description: '設計書を試運転して、書かれていないことを見つける',
     lang: 'ja',
     start_url: '/',

@@ -4,7 +4,7 @@
  * ドキュメント種別に応じて適切なガイドを表示する。
  */
 
-import type { DocumentKind } from '@specforge/document-schema';
+import type { DocumentKind } from '@haltrail/document-schema';
 
 export const screenSpecGuide = `# 画面仕様書ガイド
 

@@ -6,7 +6,7 @@ import type {
   Step,
   UseCaseModel,
   UseCasePlay,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 /** A question the documents leave open, and everything that stops at it. */
 export interface Question {

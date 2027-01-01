@@ -6,7 +6,7 @@ export function Brand({ size }: { size?: number }) {
   return (
     <span className={styles.brand}>
       <BrandMark size={size} />
-      <span>SpecForge</span>
+      <span>Haltrail</span>
     </span>
   );
 }

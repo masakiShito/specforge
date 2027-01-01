@@ -20,8 +20,8 @@ export class ApiRequestError extends Error {
 const apiBaseUrl = () =>
   process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-/** The SpecForge API as one holder of an API key sees it. */
-export class SpecForgeApi {
+/** The Haltrail API as one holder of an API key sees it. */
+export class HaltrailApi {
   constructor(private readonly key: string) {}
 
   identify = () => this.send<{ can_write: boolean }>('GET', '/api-keys/current');
@@ -51,7 +51,7 @@ export class SpecForgeApi {
     } catch {
       throw new ApiRequestError(
         503,
-        'SpecForgeのAPIにつながりません。起動しているか確かめてください'
+        'HaltrailのAPIにつながりません。起動しているか確かめてください'
       );
     }
     const data = await response.json().catch(() => undefined);
@@ -61,7 +61,7 @@ export class SpecForgeApi {
         response.status,
         typeof detail === 'string'
           ? translateApiMessage(detail)
-          : `SpecForgeのAPIがエラーを返しました（${response.status}）${detail ? `: ${JSON.stringify(detail)}` : ''}`
+          : `HaltrailのAPIがエラーを返しました（${response.status}）${detail ? `: ${JSON.stringify(detail)}` : ''}`
       );
     }
     return data as T;

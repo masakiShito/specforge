@@ -1,4 +1,4 @@
-import type { Document, Project } from '@specforge/document-schema';
+import type { Document, Project } from '@haltrail/document-schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { DocumentEditorState } from '../document-editor/create-document-state';

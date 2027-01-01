@@ -1,5 +1,5 @@
-import { createSampleProject } from '@specforge/document-schema';
-import { compileSpec } from '@specforge/spec-runtime';
+import { createSampleProject } from '@haltrail/document-schema';
+import { compileSpec } from '@haltrail/spec-runtime';
 import { describe, expect, it } from 'vitest';
 
 import { exportProjectToJson } from '../export/json-export';

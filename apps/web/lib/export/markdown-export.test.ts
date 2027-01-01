@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { exportDocumentToMarkdown, generateMarkdownFilename } from './markdown-export';
-import type { Document } from '@specforge/document-schema';
+import type { Document } from '@haltrail/document-schema';
 
 describe('exportDocumentToMarkdown', () => {
   const mockDocument: Document = {

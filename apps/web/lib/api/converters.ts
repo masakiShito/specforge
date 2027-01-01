@@ -9,7 +9,7 @@ import {
   type Document,
   type DocumentKind,
   type Project,
-} from '@specforge/document-schema';
+} from '@haltrail/document-schema';
 
 import { contentToFieldValues, unknownContent } from '../document-editor/content';
 import type { DocumentEditorState } from '../document-editor/create-document-state';

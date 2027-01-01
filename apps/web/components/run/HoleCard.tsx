@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { isAnswered, type Fix, type Hole, type SourceRef } from '@specforge/spec-runtime';
+import { isAnswered, type Fix, type Hole, type SourceRef } from '@haltrail/spec-runtime';
 
 import { SuggestInput } from './SuggestInput';
 import styles from './HoleCard.module.css';

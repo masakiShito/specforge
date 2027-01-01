@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { validateDocument } from './validate-document';
 import type { DocumentEditorState } from './create-document-state';
-import type { Document } from '@specforge/document-schema';
+import type { Document } from '@haltrail/document-schema';
 
 function createTestDocument(overrides: Partial<Document> = {}): Document {
   return {

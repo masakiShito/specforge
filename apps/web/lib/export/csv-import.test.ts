@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { importTableFromCsv } from './csv-import';
-import type { Field } from '@specforge/document-schema';
+import type { Field } from '@haltrail/document-schema';
 
 describe('importTableFromCsv', () => {
   const mockColumns: Field[] = [

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Document, DocumentKind } from '@specforge/document-schema';
+import type { Document, DocumentKind } from '@haltrail/document-schema';
 import {
   applyFix,
   compileSpec,
@@ -12,7 +12,7 @@ import {
   type Hole,
   type Row,
   type SourceRef,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import type { ProjectStore } from '../hooks/project-store';
 import { PageTitle } from './common/PageTitle';

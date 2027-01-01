@@ -1,4 +1,4 @@
-# SpecForge
+# Haltrail
 
 **設計書を試運転するツール**です。
 
@@ -32,7 +32,7 @@
 
 ## AIツールとつなぐ（MCP）
 
-SpecForgeはMCPサーバーとして動きます。右上のメニューの「AIツールとつなぐ」で接続キーを発行すると、
+HaltrailはMCPサーバーとして動きます。右上のメニューの「AIツールとつなぐ」で接続キーを発行すると、
 Claude CodeとClaude Desktop向けの設定がそのまま表示されます。アドレスは `http://localhost:3000/mcp` です。
 
 - できること: 設計書を読む・作る・書き換える、試運転、問いへの回答、点検、テスト項目表の取得
@@ -40,7 +40,7 @@ Claude CodeとClaude Desktop向けの設定がそのまま表示されます。�
 - 接続キーは「読み書き」か「読むだけ」を選べ、いつでも取り消せます
 - AIには、問いの答えを推測で書かず利用者に確かめるよう伝えています。守るかどうかはAI次第なので、書かれた答えは確認してください
 
-claude.aiのWeb版からは、インターネットに公開していないSpecForgeにはつながりません。
+claude.aiのWeb版からは、インターネットに公開していないHaltrailにはつながりません。
 
 ## コンセプト
 
@@ -51,7 +51,7 @@ claude.aiのWeb版からは、インターネットに公開していないSpecF
 ## Repository 構成
 
 ```text
-specforge/
+haltrail/
 ├── apps/
 │   ├── web/                # 設計書編集 UI
 │   └── api/                # 保存・検証・将来のAI連携API
@@ -109,10 +109,24 @@ SMTP_HOST=smtp.lolipop.jp
 SMTP_PORT=465
 SMTP_USER=noreply@example.com          # 作成したメールアドレス
 SMTP_PASSWORD='メールアドレスのパスワード'
-WEB_URL=http://localhost:3000          # 利用者が開くSpecForgeのアドレス
+WEB_URL=http://localhost:3000          # 利用者が開くHaltrailのアドレス
 ```
 
 `.env` はGitに入れないでください。
+
+### SpecForgeだったころのデータを引き継ぐ
+
+製品名とリポジトリ名が変わり、データベースの保存先も変わりました。以前のデータを使い続けるには、
+更新を取り込む前に元のフォルダで `docker compose down` を実行し、取り込んだあと、起動する前に一度だけ次を実行します。
+
+```bash
+docker volume ls | grep specforge      # 元の保存先の名前を確かめる
+docker run --rm -v specforge_specforge-db-data:/from:ro -v haltrail_haltrail-db-data:/to \
+  postgres:16 cp -a /from/. /to/
+```
+
+写したデータベースの名前、利用者、パスワードは元のままなので、`.env` の `POSTGRES_*` と `DATABASE_URL` は書き換えません。
+`.env` がなければ、これらを元の値（すべて `specforge`）で書いておきます。元の保存先は消えずに残ります。
 
 ### 停止
 

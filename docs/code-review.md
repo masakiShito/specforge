@@ -1,4 +1,4 @@
-# SpecForge コードレビューレポート
+# Haltrail コードレビューレポート
 
 **レビュー日**: 2026-05-17
 **対象**: プロジェクト全体のソースコード
@@ -7,7 +7,7 @@
 
 ## 1. エグゼクティブサマリー
 
-SpecForgeは、設計書の品質と再現性を高めるためのスキーマ駆動型プラットフォームです。全体的にコード品質は高く、アーキテクチャ原則に沿った実装がなされています。
+Haltrailは、設計書の品質と再現性を高めるためのスキーマ駆動型プラットフォームです。全体的にコード品質は高く、アーキテクチャ原則に沿った実装がなされています。
 
 ### 総合評価
 
@@ -28,7 +28,7 @@ SpecForgeは、設計書の品質と再現性を高めるためのスキーマ�
 
 #### モノレポ構成の適切な活用
 ```
-specforge/
+haltrail/
 ├── apps/          # アプリケーション層
 │   ├── web/       # Next.js フロントエンド
 │   └── api/       # FastAPI バックエンド
@@ -72,7 +72,7 @@ export interface Field {
 # apps/api/app/main.py
 @app.get("/")
 def read_root() -> dict[str, str]:
-    return {"message": "SpecForge API is running"}
+    return {"message": "Haltrail API is running"}
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
@@ -212,7 +212,7 @@ else if (score >= 70) { status = "caution"; }
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="SpecForge API")
+app = FastAPI(title="Haltrail API")
 
 # CORS設定
 app.add_middleware(
@@ -315,8 +315,8 @@ import rehypeSanitize from "rehype-sanitize";
 ```yaml
 # docker-compose.yml - 現状
 environment:
-  - POSTGRES_USER=specforge
-  - POSTGRES_PASSWORD=specforge  # ハードコード
+  - POSTGRES_USER=haltrail
+  - POSTGRES_PASSWORD=haltrail  # ハードコード
 ```
 
 **推奨**: シークレット管理ツール使用、または環境変数参照
@@ -512,7 +512,7 @@ const logger = {
 
 ## 8. まとめ
 
-SpecForgeは、設計書品質の向上という明確なビジョンのもと、適切なアーキテクチャで構築されています。
+Haltrailは、設計書品質の向上という明確なビジョンのもと、適切なアーキテクチャで構築されています。
 
 **強み**:
 - TypeScript による型安全性

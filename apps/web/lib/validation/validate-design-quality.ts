@@ -1,4 +1,4 @@
-import type { Field, Project } from '@specforge/document-schema';
+import type { Field, Project } from '@haltrail/document-schema';
 import {
   validateScreenFields,
   validateEvents,
@@ -17,7 +17,7 @@ import {
   validateRules,
   validateExceptions,
   validateValidations,
-} from '@specforge/lint-rules';
+} from '@haltrail/lint-rules';
 
 import type { DocumentEditorState, TableRowValue } from '../document-editor/create-document-state';
 import type { DesignValidationIssue, TableValidationContext } from './types';

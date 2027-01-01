@@ -5,5 +5,5 @@
  * the tab would show whichever came first.
  */
 export function PageTitle({ title }: { title?: string }) {
-  return <title>{title ? `${title} | SpecForge` : 'SpecForge'}</title>;
+  return <title>{title ? `${title} | Haltrail` : 'Haltrail'}</title>;
 }

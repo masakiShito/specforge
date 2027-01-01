@@ -5,7 +5,7 @@ import { Providers } from '../components/providers';
 
 /** No title here: each page names the tab with PageTitle. */
 export const metadata: Metadata = {
-  applicationName: 'SpecForge',
+  applicationName: 'Haltrail',
   description: '設計書を試運転して、書かれていないことを見つける',
 };
 

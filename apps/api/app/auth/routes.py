@@ -1,4 +1,4 @@
-"""Authentication routes for SpecForge API."""
+"""Authentication routes for Haltrail API."""
 
 from typing import Annotated
 from uuid import uuid4

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useCallback } from 'react';
 import { Dialog } from './common/Dialog';
-import type { Document, DocumentKind } from '@specforge/document-schema';
+import type { Document, DocumentKind } from '@haltrail/document-schema';
 
 import { creatableKinds } from '../lib/document-editor/create-document';
 
