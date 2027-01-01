@@ -1,4 +1,4 @@
-import type { Project } from '@specforge/document-schema';
+import type { Project } from '@haltrail/document-schema';
 
 import type { DocumentEditorState } from '../document-editor/create-document-state';
 

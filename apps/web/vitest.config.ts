@@ -12,7 +12,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@specforge/document-schema': path.resolve(__dirname, '../../packages/document-schema/src'),
+      '@haltrail/document-schema': path.resolve(__dirname, '../../packages/document-schema/src'),
     },
   },
 });

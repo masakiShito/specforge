@@ -1,4 +1,4 @@
-import type { PathStatus, ScreenModel, Station, ValueOrigin } from '@specforge/spec-runtime';
+import type { PathStatus, ScreenModel, Station, ValueOrigin } from '@haltrail/spec-runtime';
 
 export const STATION_LABELS: Record<Station, string> = {
   screen: '画面',

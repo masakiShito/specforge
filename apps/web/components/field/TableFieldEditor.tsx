@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, type CSSProperties } from 'react';
-import type { Field, Project, Table } from '@specforge/document-schema';
+import type { Field, Project, Table } from '@haltrail/document-schema';
 
 import type {
   DocumentEditorState,

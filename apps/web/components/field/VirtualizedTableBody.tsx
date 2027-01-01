@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, memo, useRef, useState } from 'react';
-import type { Field } from '@specforge/document-schema';
+import type { Field } from '@haltrail/document-schema';
 
 import type { TableRowValue } from '../../lib/document-editor/create-document-state';
 import {

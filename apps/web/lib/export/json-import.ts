@@ -1,5 +1,5 @@
-import type { Project, Document } from '@specforge/document-schema';
-import { isProject, isDocument } from '@specforge/document-schema';
+import type { Project, Document } from '@haltrail/document-schema';
+import { isProject, isDocument } from '@haltrail/document-schema';
 import type { DocumentEditorState, FieldValue } from '../document-editor/create-document-state';
 import type { ProjectExportData, DocumentExportData, ImportResponse } from './types';
 

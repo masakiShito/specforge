@@ -1,4 +1,4 @@
-"""Database module for SpecForge API."""
+"""Database module for Haltrail API."""
 
 from .database import (
     get_db,

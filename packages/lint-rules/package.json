@@ -1,5 +1,5 @@
 {
-  "name": "@specforge/lint-rules",
+  "name": "@haltrail/lint-rules",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "format:check": "prettier --check \"src/**/*.ts\""
   },
   "dependencies": {
-    "@specforge/document-schema": "workspace:*"
+    "@haltrail/document-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

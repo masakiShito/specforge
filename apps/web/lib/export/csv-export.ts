@@ -1,4 +1,4 @@
-import type { Field } from '@specforge/document-schema';
+import type { Field } from '@haltrail/document-schema';
 import type { TableRowValue, TableRowCellValue } from '../document-editor/create-document-state';
 import type { ReferenceValue } from '../reference/model';
 import type { CsvExportOptions, ExportResponse, TableExportData } from './types';

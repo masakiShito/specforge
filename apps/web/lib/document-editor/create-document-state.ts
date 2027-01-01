@@ -1,4 +1,4 @@
-import type { Document, Field } from '@specforge/document-schema';
+import type { Document, Field } from '@haltrail/document-schema';
 
 import type { ReferenceValue } from '../reference/model';
 

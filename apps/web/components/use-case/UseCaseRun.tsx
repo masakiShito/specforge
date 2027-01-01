@@ -8,7 +8,7 @@ import type {
   SourceRef,
   UseCaseModel,
   UseCasePlay,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import { HoleCard } from '../run/HoleCard';
 import { readableValues } from '../run/labels';

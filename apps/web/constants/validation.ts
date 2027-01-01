@@ -1,5 +1,5 @@
 /**
- * Validation constants for SpecForge
+ * Validation constants for Haltrail
  *
  * Centralized validation settings and scoring configuration.
  */

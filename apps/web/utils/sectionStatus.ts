@@ -1,4 +1,4 @@
-import type { Section } from '@specforge/document-schema';
+import type { Section } from '@haltrail/document-schema';
 
 import type { FieldValue } from '../lib/document-editor/create-document-state';
 

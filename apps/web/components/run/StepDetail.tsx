@@ -1,4 +1,4 @@
-import type { SourceRef, Step } from '@specforge/spec-runtime';
+import type { SourceRef, Step } from '@haltrail/spec-runtime';
 
 import { describeOrigin } from './labels';
 import styles from './RunView.module.css';

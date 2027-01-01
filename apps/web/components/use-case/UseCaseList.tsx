@@ -1,6 +1,6 @@
 'use client';
 
-import type { Hole, UseCaseModel } from '@specforge/spec-runtime';
+import type { Hole, UseCaseModel } from '@haltrail/spec-runtime';
 
 import styles from './UseCaseList.module.css';
 

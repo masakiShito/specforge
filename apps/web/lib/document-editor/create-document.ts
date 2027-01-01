@@ -1,5 +1,5 @@
-import type { Document, DocumentKind } from '@specforge/document-schema';
-import { instantiateDocument } from '@specforge/document-schema';
+import type { Document, DocumentKind } from '@haltrail/document-schema';
+import { instantiateDocument } from '@haltrail/document-schema';
 
 import {
   createDocumentState,

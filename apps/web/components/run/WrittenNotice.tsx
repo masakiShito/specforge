@@ -1,4 +1,4 @@
-import type { Fix } from '@specforge/spec-runtime';
+import type { Fix } from '@haltrail/spec-runtime';
 
 import styles from './RunView.module.css';
 

@@ -1,4 +1,4 @@
-import type { Document, Field, Project, ReferenceKind } from '@specforge/document-schema';
+import type { Document, Field, Project, ReferenceKind } from '@haltrail/document-schema';
 
 import type { DocumentEditorState, TableRowValue } from '../document-editor/create-document-state';
 

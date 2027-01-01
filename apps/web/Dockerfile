@@ -10,7 +10,7 @@ COPY packages/document-schema/package.json ./packages/document-schema/package.js
 COPY packages/lint-rules/package.json ./packages/lint-rules/package.json
 COPY packages/spec-runtime/package.json ./packages/spec-runtime/package.json
 
-RUN pnpm install --filter @specforge/web... --frozen-lockfile
+RUN pnpm install --filter @haltrail/web... --frozen-lockfile
 
 WORKDIR /workspace/apps/web
 

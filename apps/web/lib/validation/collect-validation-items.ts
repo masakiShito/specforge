@@ -1,4 +1,4 @@
-import type { Project } from '@specforge/document-schema';
+import type { Project } from '@haltrail/document-schema';
 
 import type { ValidationItem } from '../../types/validation';
 import { convertDesignIssues, enrichValidation } from '../../utils/enrichValidation';

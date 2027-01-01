@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-import type { Project, Section } from '@specforge/document-schema';
+import type { Project, Section } from '@haltrail/document-schema';
 
 import type { DocumentEditorState, FieldValue } from '../lib/document-editor/create-document-state';
 import { FieldDescription } from './field/FieldDescription';

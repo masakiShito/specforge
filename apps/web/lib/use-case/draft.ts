@@ -1,5 +1,5 @@
-import type { Project } from '@specforge/document-schema';
-import { sameName, type EntityModel, type ScreenModel } from '@specforge/spec-runtime';
+import type { Project } from '@haltrail/document-schema';
+import { sameName, type EntityModel, type ScreenModel } from '@haltrail/spec-runtime';
 
 import type {
   DocumentEditorState,

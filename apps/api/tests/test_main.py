@@ -13,7 +13,7 @@ class TestHealthEndpoints:
         response = await client.get("/")
         assert response.status_code == 200
         data = response.json()
-        assert data["message"] == "SpecForge API is running"
+        assert data["message"] == "Haltrail API is running"
 
     @pytest.mark.asyncio
     async def test_health_endpoint(self, client: AsyncClient):

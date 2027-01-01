@@ -1,7 +1,7 @@
 # Repository Structure
 
 ## monorepo を採用する理由
-SpecForge は UI、API、設計書スキーマ、編集エンジン、品質ルールを分離しつつ、密接に連携させる必要がある。
+Haltrail は UI、API、設計書スキーマ、編集エンジン、品質ルールを分離しつつ、密接に連携させる必要がある。
 monorepo により以下を実現する。
 
 - 依存関係を明示したまま、責務ごとの独立開発を進められる
@@ -28,8 +28,8 @@ monorepo により以下を実現する。
 ### infra/
 - `infra/docker`: ローカル開発・将来の検証環境向けインフラ定義の置き場
 
-## なぜこの構成が SpecForge に適しているか
-SpecForge の中核は「文書編集 UI」ではなく、「設計書の構造と品質制御」である。
+## なぜこの構成が Haltrail に適しているか
+Haltrail の中核は「文書編集 UI」ではなく、「設計書の構造と品質制御」である。
 そのため、UI と API を apps に閉じ込め、ドメイン中核を packages 側へ分離する構成を採用する。
 
 この分離により、将来的に UI が変わっても document-schema / editor-engine / lint-rules は継続利用できる。

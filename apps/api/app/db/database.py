@@ -33,7 +33,7 @@ def get_database_url() -> str:
     port = os.getenv("DB_PORT", "5432")
     user = os.getenv("DB_USER", "postgres")
     password = os.getenv("DB_PASSWORD", "postgres")
-    database = os.getenv("DB_NAME", "specforge")
+    database = os.getenv("DB_NAME", "haltrail")
 
     return f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{database}"
 

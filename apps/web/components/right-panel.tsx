@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import type { Document } from '@specforge/document-schema';
+import type { Document } from '@haltrail/document-schema';
 
-import type { Project } from '@specforge/document-schema';
+import type { Project } from '@haltrail/document-schema';
 
 import type { DocumentEditorState } from '../lib/document-editor/create-document-state';
 import type { ValidationItem } from '../types/validation';

@@ -55,13 +55,13 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.6.0
         version: 2.6.0
-      '@specforge/document-schema':
+      '@haltrail/document-schema':
         specifier: workspace:*
         version: link:../../packages/document-schema
-      '@specforge/lint-rules':
+      '@haltrail/lint-rules':
         specifier: workspace:*
         version: link:../../packages/lint-rules
-      '@specforge/spec-runtime':
+      '@haltrail/spec-runtime':
         specifier: workspace:*
         version: link:../../packages/spec-runtime
       next:
@@ -133,7 +133,7 @@ importers:
 
   packages/lint-rules:
     dependencies:
-      '@specforge/document-schema':
+      '@haltrail/document-schema':
         specifier: workspace:*
         version: link:../document-schema
     devDependencies:
@@ -149,7 +149,7 @@ importers:
 
   packages/spec-runtime:
     dependencies:
-      '@specforge/document-schema':
+      '@haltrail/document-schema':
         specifier: workspace:*
         version: link:../document-schema
     devDependencies:

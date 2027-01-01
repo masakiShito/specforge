@@ -10,7 +10,7 @@ import {
   type OpenQuestion,
   type SpecModel,
   type SpecPath,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import { downloadAsCsv } from '../../lib/export/download';
 import { STATION_LABELS, STATUS_LABELS } from './labels';

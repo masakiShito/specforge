@@ -1,4 +1,4 @@
-import { fieldStorageKey, type Document, type DocumentKind } from '@specforge/document-schema';
+import { fieldStorageKey, type Document, type DocumentKind } from '@haltrail/document-schema';
 
 import type { DocumentEditorState, FieldValue } from './create-document-state';
 

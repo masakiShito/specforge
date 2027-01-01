@@ -1,8 +1,4 @@
-import {
-  createSampleProject,
-  instantiateDocument,
-  type Document,
-} from '@specforge/document-schema';
+import { createSampleProject, instantiateDocument, type Document } from '@haltrail/document-schema';
 
 import { applyFix, documentFromFix } from './apply-fix';
 import type { Fix, Row, RuntimeDocument } from './types';

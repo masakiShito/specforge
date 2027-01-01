@@ -1,4 +1,4 @@
-import type { Document, Section, Field } from '@specforge/document-schema';
+import type { Document, Section, Field } from '@haltrail/document-schema';
 import type {
   FieldValue,
   TableRowValue,

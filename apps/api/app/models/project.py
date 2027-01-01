@@ -1,4 +1,4 @@
-"""Project model for SpecForge API."""
+"""Project model for Haltrail API."""
 
 from datetime import datetime
 from typing import TYPE_CHECKING

@@ -1,4 +1,4 @@
-import { createSampleProject } from '@specforge/document-schema';
+import { createSampleProject } from '@haltrail/document-schema';
 
 import type { ApiDocument, ApiProject } from '../api/projects';
 import { stateToContent } from '../document-editor/content';

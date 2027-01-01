@@ -1,5 +1,5 @@
 {
-  "name": "@specforge/web",
+  "name": "@haltrail/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -18,9 +18,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
-    "@specforge/document-schema": "workspace:*",
-    "@specforge/lint-rules": "workspace:*",
-    "@specforge/spec-runtime": "workspace:*",
+    "@haltrail/document-schema": "workspace:*",
+    "@haltrail/lint-rules": "workspace:*",
+    "@haltrail/spec-runtime": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

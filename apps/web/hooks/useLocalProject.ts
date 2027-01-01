@@ -7,7 +7,7 @@ import {
   isProject,
   type Document,
   type DocumentKind,
-} from '@specforge/document-schema';
+} from '@haltrail/document-schema';
 
 import { adoptDocuments } from '../lib/document-editor/adopt-documents';
 import { createDocument, newDocumentId } from '../lib/document-editor/create-document';
@@ -19,7 +19,9 @@ import {
 import { updateFieldValue } from '../lib/document-editor/update-field-value';
 import type { ProjectStore } from './project-store';
 
-const STORAGE_KEY = 'specforge_trial_project';
+const STORAGE_KEY = 'haltrail_trial_project';
+/** Where the trial project was kept before the product was renamed. */
+const FORMER_STORAGE_KEY = 'specforge_trial_project';
 
 type Snapshot = Pick<ProjectStore, 'project' | 'documentStates'>;
 
@@ -56,7 +58,8 @@ function refreshTemplates({ project, documentStates }: Snapshot): Snapshot {
 
 function readSnapshot(): Snapshot | undefined {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Snapshot | null;
+    const text = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(FORMER_STORAGE_KEY);
+    const stored = JSON.parse(text ?? 'null') as Snapshot | null;
     const isUsable =
       isProject(stored?.project) &&
       stored.project.documents.every((document) => stored.documentStates?.[document.id]);
@@ -66,7 +69,7 @@ function readSnapshot(): Snapshot | undefined {
   }
 }
 
-/** A project kept in this browser only, for trying SpecForge without an account. */
+/** A project kept in this browser only, for trying Haltrail without an account. */
 export function useLocalProject(): { store: ProjectStore | undefined; reset: () => void } {
   // Read after mounting: the server does not know what this browser has stored.
   const [snapshot, setSnapshot] = useState<Snapshot>();

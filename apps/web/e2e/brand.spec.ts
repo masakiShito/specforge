@@ -21,11 +21,26 @@ test('the browser is given an icon for the tab, the home screen and the installe
 
 test('the tab is named after the page, also after moving between pages', async ({ page }) => {
   await openDemo(page);
-  await expect(page).toHaveTitle('オンライン書店 | SpecForge');
+  await expect(page).toHaveTitle('オンライン書店 | Haltrail');
 
   await page.getByRole('link', { name: 'ログイン' }).click();
-  await expect(page).toHaveTitle('ログイン | SpecForge');
+  await expect(page).toHaveTitle('ログイン | Haltrail');
 
   await page.getByRole('link', { name: '新規登録' }).click();
-  await expect(page).toHaveTitle('新規登録 | SpecForge');
+  await expect(page).toHaveTitle('新規登録 | Haltrail');
+});
+
+test('a trial project kept under the former product name is still there', async ({ page }) => {
+  await openDemo(page);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('haltrail_trial_project')))
+    .not.toBeNull();
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('haltrail_trial_project')!);
+    kept.project.title = '以前のお試し';
+    localStorage.setItem('specforge_trial_project', JSON.stringify(kept));
+    localStorage.removeItem('haltrail_trial_project');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('以前のお試し');
 });

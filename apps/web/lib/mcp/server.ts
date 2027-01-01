@@ -1,5 +1,5 @@
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
-import { documentKinds, type Document, type DocumentKind } from '@specforge/document-schema';
+import { documentKinds, type Document, type DocumentKind } from '@haltrail/document-schema';
 import {
   applyFix,
   compileSpec,
@@ -10,7 +10,7 @@ import {
   waiveHole,
   type Fix,
   type Row,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 import { z } from 'zod';
 
 import { apiProjectToFullState } from '../api/converters';
@@ -21,7 +21,7 @@ import { toRuntimeDocuments } from '../runtime/to-runtime';
 import { calculateQualityScore } from '../../utils/qualityScore';
 import { collectValidationItems } from '../validation/collect-validation-items';
 import { validateProjectQuality } from '../validation/validate-design-quality';
-import { ApiRequestError, type SpecForgeApi } from './api-client';
+import { ApiRequestError, type HaltrailApi } from './api-client';
 import { describeTemplate, InvalidValueError, readValues, toContent } from './document-values';
 import {
   collectQuestions,
@@ -33,7 +33,7 @@ import {
   isOpen,
 } from './trial-report';
 
-const INSTRUCTIONS = `SpecForgeは、画面・API・データの設計書をつないで試運転し、書かれていないところで止まって問いを出すツールです。
+const INSTRUCTIONS = `Haltrailは、画面・API・データの設計書をつないで試運転し、書かれていないところで止まって問いを出すツールです。
 
 進め方:
 1. list_projects と get_project で設計書を把握する
@@ -95,9 +95,9 @@ function open(apiProject: ApiProject) {
 }
 
 /** The tools one holder of an API key can use. Read-only keys are not offered the others. */
-export function createSpecForgeServer(api: SpecForgeApi, canWrite: boolean): McpServer {
+export function createHaltrailServer(api: HaltrailApi, canWrite: boolean): McpServer {
   const server = new McpServer(
-    { name: 'specforge', title: 'SpecForge', version: '0.1.0' },
+    { name: 'haltrail', title: 'Haltrail', version: '0.1.0' },
     { instructions: INSTRUCTIONS }
   );
   const load = async (id: string) => open(await api.getProject(id));

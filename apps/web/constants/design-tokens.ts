@@ -1,5 +1,5 @@
 /**
- * Design tokens for SpecForge UI
+ * Design tokens for Haltrail UI
  *
  * Centralized design system constants for consistent styling.
  */

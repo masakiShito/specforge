@@ -1,5 +1,5 @@
-import type { Project } from '@specforge/document-schema';
-import type { RuntimeDocument } from '@specforge/spec-runtime';
+import type { Project } from '@haltrail/document-schema';
+import type { RuntimeDocument } from '@haltrail/spec-runtime';
 
 import type { DocumentEditorState } from '../document-editor/create-document-state';
 

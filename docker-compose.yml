@@ -1,9 +1,11 @@
+name: haltrail
+
 services:
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    container_name: specforge-web
+    container_name: haltrail-web
     working_dir: /workspace/apps/web
     command: pnpm dev
     ports:
@@ -29,17 +31,17 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    container_name: specforge-api
+    container_name: haltrail-api
     working_dir: /app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-specforge}
-      POSTGRES_USER: ${POSTGRES_USER:-specforge}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-specforge}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://specforge:specforge@db:5432/specforge}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-specforge-docker-dev-secret-key-32chars}
+      POSTGRES_DB: ${POSTGRES_DB:-haltrail}
+      POSTGRES_USER: ${POSTGRES_USER:-haltrail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-haltrail}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://haltrail:haltrail@db:5432/haltrail}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-haltrail-docker-dev-secret-key-32chars}
       # Where links in mails lead
       WEB_URL: ${WEB_URL:-http://localhost:3000}
       # Without SMTP_HOST, mails are printed in the log of this service
@@ -55,16 +57,16 @@ services:
 
   db:
     image: postgres:16
-    container_name: specforge-db
+    container_name: haltrail-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-specforge}
-      POSTGRES_USER: ${POSTGRES_USER:-specforge}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-specforge}
+      POSTGRES_DB: ${POSTGRES_DB:-haltrail}
+      POSTGRES_USER: ${POSTGRES_USER:-haltrail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-haltrail}
     ports:
       - "5432:5432"
     volumes:
-      - specforge-db-data:/var/lib/postgresql/data
+      - haltrail-db-data:/var/lib/postgresql/data
 
 volumes:
-  specforge-db-data:
+  haltrail-db-data:

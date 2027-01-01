@@ -10,7 +10,7 @@ import {
   type SourceRef,
   type SpecModel,
   type SpecPath,
-} from '@specforge/spec-runtime';
+} from '@haltrail/spec-runtime';
 
 import { HoleCard } from './HoleCard';
 import { readableValues, STATION_LABELS, STATUS_LABELS } from './labels';

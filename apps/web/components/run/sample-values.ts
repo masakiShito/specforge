@@ -1,4 +1,4 @@
-import { sampleValue, type ScreenModel } from '@specforge/spec-runtime';
+import { sampleValue, type ScreenModel } from '@haltrail/spec-runtime';
 
 /** An example that satisfies the rules, for every field that can be filled in. */
 export function sampleValues(screen: ScreenModel): Record<string, string> {

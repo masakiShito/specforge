@@ -5,7 +5,7 @@ import {
   generateProjectFilename,
   generateDocumentFilename,
 } from './json-export';
-import type { Project, Document } from '@specforge/document-schema';
+import type { Project, Document } from '@haltrail/document-schema';
 import type { DocumentEditorState } from '../document-editor/create-document-state';
 
 describe('exportProjectToJson', () => {

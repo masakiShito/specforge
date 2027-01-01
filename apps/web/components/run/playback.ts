@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Step } from '@specforge/spec-runtime';
+import type { Step } from '@haltrail/spec-runtime';
 
 /** Pause between steps, long enough to follow the run by eye. */
 const STEP_DELAY = 280;

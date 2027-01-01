@@ -1,4 +1,4 @@
-"""SQLAlchemy models for SpecForge API."""
+"""SQLAlchemy models for Haltrail API."""
 
 from .api_key import ApiKey
 from .project import Project

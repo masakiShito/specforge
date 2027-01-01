@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { DocumentKind, Project } from '@specforge/document-schema';
+import type { DocumentKind, Project } from '@haltrail/document-schema';
 
 import type { DocumentEditorState, FieldValue } from '../lib/document-editor/create-document-state';
 import { createDocumentState } from '../lib/document-editor/create-document-state';

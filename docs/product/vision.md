@@ -1,4 +1,4 @@
-# SpecForge Vision
+# Haltrail Vision
 
 ## 背景
 多くの設計書は Markdown やドキュメントテンプレートから始まるが、実際には執筆者ごとの習慣に強く依存し、品質と粒度がばらつきやすい。
@@ -11,7 +11,7 @@
 4. 「書けたかどうか」は判断できても、「正しいかどうか」を担保しづらい
 
 ## 解決したいこと
-SpecForge は、設計書を自由文ではなく**構造化データ**として扱う。
+Haltrail は、設計書を自由文ではなく**構造化データ**として扱う。
 
 - 設計対象を section / field / reference / table などの意味単位で定義する
 - UI は執筆体験を担うが、設計規則は document-schema と lint-rules に集約する

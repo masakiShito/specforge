@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { instantiateDocument, type DocumentKind } from '@specforge/document-schema';
+import { instantiateDocument, type DocumentKind } from '@haltrail/document-schema';
 
 import { apiDocumentToEditorState } from '../api/converters';
 import { adoptDocuments } from './adopt-documents';

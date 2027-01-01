@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import type { EntityModel, ScreenModel } from '@specforge/spec-runtime';
+import type { EntityModel, ScreenModel } from '@haltrail/spec-runtime';
 
 import {
   describeDraft,
